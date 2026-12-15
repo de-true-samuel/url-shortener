@@ -1,0 +1,23 @@
+# LEARNING — Junior Developer Growth Journal
+
+> After each completed task or session, write 3 short lines: what you **learned**, what **mistake or surprise** happened, and what you'll do **next time**.
+> Remember the self-test before merging any task: *"Could I explain this change to a teammate and defend every line? Could I fix it if the agent were unavailable tomorrow?"*
+
+---
+
+## Template
+
+```markdown
+## YYYY-MM-DD — Task T-X: [Short Title]
+- **Learned:** ...
+- **Mistake / Surprise:** ...
+- **Next time:** ...
+```
+
+---
+
+## 2026-12-15 — Phase 0–3 Planning, Documentation & Skeptical Audit
+
+- **Learned:** Writing acceptance criteria, exact API contracts, and ADRs *before* coding — and then running a fresh-eyes skeptical audit — catches real bugs before a line of app code exists: sub-second TTL truncation falsely returning `410`, `X-Forwarded-For` leftmost-IP rate-limit spoofing, `<input type="datetime-local">` timezone-naive traps, and cloud `postgres://` driver URL mismatches.
+- **Mistake / Surprise:** Initial docs had subtle cross-file drift (`/health` `503` vs error envelope, `localhost:8000` overlapping `BASE_URL` in validation tests, missing `TEST_DATABASE_URL` isolation, and `T-10`/`T-11` task dependency order). Also found 4 pre-existing workspace quirks (Python `3.14` vs `3.12`, `httpx2`, `src.url_shortener` import path, empty `url_shortener:main` script).
+- **Next time:** Always run a fresh-context audit against `directing-an-ai-coding-agent.md` after drafting specs/plans, and verify env-var isolation & check precedence before starting Task 1.
