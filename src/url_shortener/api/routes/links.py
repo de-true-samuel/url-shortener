@@ -3,14 +3,20 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
+from redis import Redis
 from sqlalchemy.orm import Session
 
-from url_shortener.api.dependencies import enforce_create_link_rate_limit, get_app_settings
+from url_shortener.api.dependencies import (
+    enforce_authenticated_rate_limit,
+    enforce_create_link_rate_limit,
+    get_app_settings,
+)
 from url_shortener.core.config import Settings
 from url_shortener.db.models import ApiKey
+from url_shortener.db.redis import get_redis
 from url_shortener.db.session import get_db
 from url_shortener.schemas.link import CreateLinkRequest, LinkResponse
-from url_shortener.services.links import create_link
+from url_shortener.services.links import create_link, delete_link, get_link
 
 router = APIRouter(prefix="/api/links", tags=["Links"])
 
@@ -36,4 +42,36 @@ def create_short_link(
         max_url_length=settings.max_url_length,
         block_private_ips=settings.block_private_ips,
         api_key_id=api_key.id if api_key is not None else None,
+    )
+
+
+@router.get("/{code}", status_code=status.HTTP_200_OK, response_model=LinkResponse)
+def inspect_short_link(
+    code: str,
+    api_key: Annotated[ApiKey, Depends(enforce_authenticated_rate_limit)],
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_app_settings)],
+) -> LinkResponse:
+    """Inspect metadata for an API-key owner's short link."""
+    return get_link(
+        db,
+        code,
+        base_url=settings.base_url,
+        api_key_id=api_key.id,
+    )
+
+
+@router.delete("/{code}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_short_link(
+    code: str,
+    api_key: Annotated[ApiKey, Depends(enforce_authenticated_rate_limit)],
+    db: Annotated[Session, Depends(get_db)],
+    redis_client: Annotated[Redis | None, Depends(get_redis)],
+) -> None:
+    """Delete an API-key owner's short link and evict its cached redirect."""
+    delete_link(
+        db,
+        code,
+        api_key_id=api_key.id,
+        redis_client=redis_client,
     )

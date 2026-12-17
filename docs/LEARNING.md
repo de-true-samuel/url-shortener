@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-12: Inspect & Delete Link Endpoints + Cache Invalidation
+
+- **Learned:** Sharing `_get_owned_link()` between `get_link()` and `delete_link()` keeps `404`/`403` ownership checks identical while cleanly bypassing `resolve_link()`'s `410` expiration gate so expired links remain inspectable and deletable.
+- **Mistake / Surprise:** Deleting from PostgreSQL first, committing, and then issuing best-effort `_delete_cached_link()` ensures a Redis outage neither leaves Postgres dirty nor blocks a `204` response, while returning `None` with `status_code=204` preserves `X-RateLimit-*` headers from dependencies.
+- **Next time:** Always verify post-delete `GET /{code}` in an integration test with Redis warm so stale cache drift cannot silently regress.
+
 ## 2026-12-17 — Task T-11: Hashed API-Key Auth, Key Rate-Limit Tier & CLI
 
 - **Learned:** Making `enforce_create_link_rate_limit` depend directly on `get_optional_api_key` guarantees FastAPI validates `X-API-Key` before checking rate limits, preventing unauthenticated/revoked keys from consuming IP quota.

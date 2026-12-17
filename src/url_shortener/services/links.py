@@ -304,3 +304,48 @@ def resolve_link(
         )
 
     return link.target_url
+
+
+def _get_owned_link(db: Session, code: str, *, api_key_id: int) -> Link:
+    """Fetch a link by exact code and enforce API-key ownership."""
+    link = db.execute(select(Link).where(Link.code == code)).scalar_one_or_none()
+    if link is None:
+        raise AppError(
+            status_code=404,
+            code="LINK_NOT_FOUND",
+            message=f"Short link '{code}' was not found.",
+        )
+    if link.api_key_id is None or link.api_key_id != api_key_id:
+        raise AppError(
+            status_code=403,
+            code="FORBIDDEN",
+            message="You do not have permission to access this link.",
+        )
+    return link
+
+
+def get_link(
+    db: Session,
+    code: str,
+    *,
+    base_url: str,
+    api_key_id: int,
+) -> LinkResponse:
+    """Return link metadata for its owner (including expired links with is_expired=True)."""
+    link = _get_owned_link(db, code, api_key_id=api_key_id)
+    return _to_link_response(link, base_url)
+
+
+def delete_link(
+    db: Session,
+    code: str,
+    *,
+    api_key_id: int,
+    redis_client: Redis | None = None,
+) -> None:
+    """Delete an owner's link from Postgres and evict its Redis cache key best-effort."""
+    link = _get_owned_link(db, code, api_key_id=api_key_id)
+    db.delete(link)
+    db.commit()
+    if redis_client is not None:
+        _delete_cached_link(redis_client, code)

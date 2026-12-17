@@ -151,3 +151,23 @@ def enforce_create_link_rate_limit(
         window_seconds=settings.rate_limit_window_seconds,
     )
     return None
+
+
+def enforce_authenticated_rate_limit(
+    request: Request,
+    response: Response,
+    api_key: Annotated[ApiKey, Depends(get_required_api_key)],
+    redis_client: Annotated[Redis | None, Depends(get_redis)],
+    settings: Annotated[Settings, Depends(get_app_settings)],
+) -> ApiKey:
+    """Enforce auth-first per-key sliding-window rate limits on authenticated routes."""
+    _apply_rate_limit(
+        request=request,
+        response=response,
+        redis_client=redis_client,
+        scope="key",
+        identifier=str(api_key.id),
+        limit=settings.rate_limit_api_key_per_window,
+        window_seconds=settings.rate_limit_window_seconds,
+    )
+    return api_key

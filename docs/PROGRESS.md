@@ -6,7 +6,10 @@
 
 ## Done
 
-- **Phase 4 (`T-11` Complete — Sub-Phase `4.1`):**
+- **Phase 4 (`T-11`, `T-12` Complete — Sub-Phases `4.1` & `4.2`):**
+  - **Task T-12 Complete (Sub-Phase `4.2`):**
+    - Added `enforce_authenticated_rate_limit()` in `api/dependencies.py`, `_get_owned_link()`, `get_link()`, and `delete_link()` in `services/links.py`, and `GET /api/links/{code}` + `DELETE /api/links/{code}` (`204 No Content`) in `api/routes/links.py`.
+    - Verified ownership enforcement (`401`/`403`/`404`), expired link management (`200` `is_expired=true` on GET; `204` on DELETE), Redis `link:{code}` eviction preventing stale redirects, per-key `429` enforcement, and resilient `204` DB deletion during Redis outages in `tests/integration/test_link_management.py` (167 tests passing).
   - **Task T-11 Complete (Sub-Phase `4.1`):**
     - Added `generate_api_key()` (`sk_` + 256-bit `secrets.token_urlsafe(32)`) and `hash_api_key()` (`HMAC-SHA256` with `API_KEY_PEPPER` or `SHA-256`) in `core/security.py`.
     - Implemented `services/auth.py` (`create_api_key`, `revoke_api_key` with ambiguity guard, `authenticate_api_key` using `hmac.compare_digest`), operator CLI `cli.py` (`create-key`, `revoke-key`), auth-before-rate-limit dependencies in `api/dependencies.py` (`APIKeyHeader` + raw header presence check so `X-API-Key: ""` returns `401` instead of downgrading), and `api_key_id` persistence in `api/routes/links.py`.
@@ -69,7 +72,7 @@
 
 ## In Progress
 
-- Phase 4 in progress — Sub-Phase `4.1` (`T-11`) complete; next is **Sub-Phase `4.2` (`T-12`: `GET`/`DELETE /api/links/{code}` + Ownership & Cache Eviction)**.
+- Phase 4 in progress — Sub-Phases `4.1` (`T-11`) & `4.2` (`T-12`) complete; next is **Sub-Phase `4.3` (`T-13`: Plain HTML + Vanilla JS Web Page `GET /`)**.
 
 ## Decisions Made
 
@@ -92,7 +95,7 @@
 
 ## Next Steps
 
-1. **Finish Phase 4 (`T-12` & `T-13`):** Implement owner-scoped `GET`/`DELETE /api/links/{code}` + cache eviction (`T-12`, Sub-Phase `4.2`) and the plain HTML/JS web UI (`T-13`, Sub-Phase `4.3`), then commit & push Phase 4 to `origin/main`.
+1. **Finish Phase 4 (`T-13`, Sub-Phase `4.3`):** Build the plain HTML + vanilla JS frontend at `GET /` (`static/index.html`, `api/routes/web.py`), verify browser flow manually, then commit & push Phase 4 to `origin/main`.
 2. **Execute Phase 5 (`T-14`) & Phase 6 (`T-15`..`T-17`):** Deep `/health` probes + OpenAPI polish (`T-14`) before Phase 6 (`Q2` hosting decision & deployment).
 
 ## Gotchas for Next Session
