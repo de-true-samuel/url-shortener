@@ -1,4 +1,4 @@
-"""Unit tests for Base62 encoding, reserved words, and retry exhaustion (T-5, FR-1)."""
+"""Unit tests for Base62, reserved words, custom aliases, and retries (T-5, T-7)."""
 
 from unittest.mock import MagicMock
 
@@ -11,6 +11,7 @@ from url_shortener.services.short_code import (
     decode_base62,
     encode_base62,
     is_reserved_code,
+    validate_custom_alias,
 )
 
 
@@ -63,6 +64,47 @@ def test_base62_rejects_negative_or_invalid_inputs() -> None:
 def test_reserved_words_check_is_case_insensitive(candidate: str, expected: bool) -> None:
     """T-5: Reserved path names are blocked case-insensitively."""
     assert is_reserved_code(candidate) is expected
+
+
+@pytest.mark.parametrize("alias", ["abc", "my-resume_2026", "My-Resume", "A" * 32])
+def test_validate_custom_alias_accepts_valid_aliases(alias: str) -> None:
+    """T-7 / FR-3: Valid 3-32 char [A-Za-z0-9_-] aliases are accepted."""
+    assert validate_custom_alias(alias) == alias
+
+
+@pytest.mark.parametrize(
+    ("alias", "expected_code"),
+    [
+        ("api", "RESERVED_ALIAS"),
+        ("API", "RESERVED_ALIAS"),
+        ("health", "RESERVED_ALIAS"),
+        ("docs", "RESERVED_ALIAS"),
+        ("redoc", "RESERVED_ALIAS"),
+        ("openapi.json", "RESERVED_ALIAS"),
+        ("favicon.ico", "RESERVED_ALIAS"),
+        ("robots.txt", "RESERVED_ALIAS"),
+        ("static", "RESERVED_ALIAS"),
+        ("admin", "RESERVED_ALIAS"),
+        ("metrics", "RESERVED_ALIAS"),
+        ("", "INVALID_ALIAS"),
+        ("   ", "INVALID_ALIAS"),
+        ("ab", "INVALID_ALIAS"),
+        ("a" * 33, "INVALID_ALIAS"),
+        ("bad/path", "INVALID_ALIAS"),
+        ("bad space", "INVALID_ALIAS"),
+        ("my.alias", "INVALID_ALIAS"),
+        ("café", "INVALID_ALIAS"),
+    ],
+)
+def test_validate_custom_alias_rejects_reserved_before_pattern(
+    alias: str, expected_code: str
+) -> None:
+    """T-7 / FR-3: Reserved words (including dotted names) return RESERVED_ALIAS before regex."""
+    with pytest.raises(AppError) as exc_info:
+        validate_custom_alias(alias)
+
+    assert exc_info.value.status_code == 422
+    assert exc_info.value.code == expected_code
 
 
 def test_create_link_raises_500_when_retry_loop_exhausted(monkeypatch: pytest.MonkeyPatch) -> None:

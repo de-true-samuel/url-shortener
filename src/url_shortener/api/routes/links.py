@@ -28,6 +28,7 @@ def create_short_link(
         db,
         target_url=payload.target_url,
         base_url=settings.base_url,
+        custom_alias=payload.custom_alias,
         max_url_length=settings.max_url_length,
         block_private_ips=settings.block_private_ips,
     )

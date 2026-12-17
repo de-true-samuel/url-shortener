@@ -12,7 +12,11 @@
   - Created Architecture Decision Records `docs/decisions/ADR-001` through `ADR-008` (with explicit `Accepted` / `Open` status tracking).
   - Created target package folder structure (`src/url_shortener/{api/routes,core,db,schemas,services,static}`, `alembic/versions/`, `.github/workflows/`, `tests/{unit,integration}/`).
   - Created `.env.example`, hardened `.gitignore`, and initialized `README.md`.
-- **Phase 2 (`T-6` Complete — Sub-Phase `2.1`):**
+- **Phase 2 (`T-6`, `T-7` Complete — Sub-Phases `2.1` & `2.2`):**
+  - **Task T-7 Complete (Sub-Phase `2.2`):**
+    - Added `custom_alias: str | None = None` to `CreateLinkRequest`, `validate_custom_alias()` in `services/short_code.py` (reserved words checked first → `422 RESERVED_ALIAS`, then ASCII `^[A-Za-z0-9_-]{3,32}$` → `422 INVALID_ALIAS`), and savepoint-guarded `_try_insert_link` in `services/links.py` (`IntegrityError` → `409 ALIAS_ALREADY_TAKEN`, plus auto-generated Base62 skipping previously claimed aliases).
+    - Added `tests/integration/test_custom_aliases.py` and unit alias tests in `tests/unit/test_short_code.py` (129 total tests passing).
+  - **Task T-6 Complete (Sub-Phase `2.1`):**
   - Implemented 9-step URL validation in `core/security.py` (`validate_target_url`) wired into `services/links.py` & `api/routes/links.py`: trims whitespace, checks max length (`2048`), blocks whitespace/control/non-ASCII chars, restricts scheme to `http`/`https`, rejects embedded credentials/bad ports, unwraps IPv4-mapped IPv6 (`::ffff:127.0.0.1`), checks self-redirect loop (`BASE_URL`) before private/localhost/link-local IP blocking (`FORBIDDEN_TARGET_HOST`).
   - Added `tests/unit/test_url_validation.py` and `tests/integration/test_url_validation_api.py` (95 total tests passing, proving 0 DB rows saved on rejected URLs).
 - **Phase 1 / Milestone 1 Complete (2026-12-17 — `T-1`..`T-5`):**
@@ -44,7 +48,7 @@
 
 ## In Progress
 
-- Phase 2 in progress — Sub-Phase `2.1` (`T-6`) complete; hosting decision (`Q2` / `ADR-008`) and deployment (`T-15`) moved to post-development Phase 6 per owner; continuing with **Sub-Phase `2.2` (`T-7`: Custom Aliases)** and **Sub-Phase `2.3` (`T-8`: Link Expiration)**.
+- Phase 2 in progress — Sub-Phases `2.1` (`T-6`) & `2.2` (`T-7`) complete; starting **Sub-Phase `2.3` (`T-8`: Link Expiration & `410 Gone`)**.
 
 ## Decisions Made
 
@@ -67,7 +71,7 @@
 
 ## Next Steps
 
-1. **Execute `T-7` & `T-8` (Phase 2, Sub-Phases `2.2` & `2.3`):** Custom aliases (`FR-3`) and UTC link expiration (`FR-4`), then commit & push Phase 2 to `origin/main`.
+1. **Execute `T-8` (Phase 2, Sub-Phase `2.3`):** UTC link expiration (`expires_at`, `410 Gone` `LINK_EXPIRED`), then review Phase 2 docs, commit & push Phase 2 to `origin/main`.
 2. **Execute Phases 3–5 (`T-9`..`T-14`):** Implement all remaining v1 specs (Redis caching, rate limiting, API-key auth, link management, web UI, deep `/health` & audit) before Phase 6 (`Q2` hosting decision & deployment).
 
 ## Gotchas for Next Session
