@@ -350,4 +350,4 @@ Update this table at the end of every task. Run the Requirements Audit prompt (`
 | **NFR-5** | Data integrity (DB unique index, UTC, cache invalidation/TTL) | T-4, T-7, T-8, T-9, T-12 | `db/models.py`, `alembic/`, `services/links.py` | `tests/integration/test_db_schema.py`, `tests/integration/test_link_management.py` | 🔧 Partial (`T-4` schema/indexes/UTC/identity verified) |
 | **NFR-6** | Maintainability (type hints, `ruff`, `mypy`, Alembic) | T-1, T-3, T-4 | `pyproject.toml`, `alembic/`, `.github/workflows/ci.yml` | `ruff`, `mypy`, `alembic`, CI workflow | ✅ Done (`ruff`, `mypy`, `alembic` wired) |
 | **NFR-7** | Single-command `docker compose up` + live deployment | T-2, T-15 | `Dockerfile`, `docker-compose.yml` | Manual smoke test (`T-2` verified) & deployment verification | 🔧 Partial (`T-2` Compose verified) |
-| **NFR-8** | GitHub Actions CI on every push/PR | T-3 | `.github/workflows/ci.yml` | GitHub Actions run *(verified on Phase 1 push)* | 🔧 Partial (`T-3` workflow committed; push at end of Phase 1) |
+| **NFR-8** | GitHub Actions CI on every push/PR | T-3 | `.github/workflows/ci.yml` | GitHub Actions run (`49945271509` green) | ✅ Done |

@@ -15,7 +15,7 @@
 - **Phase 1 / Milestone 1 Complete (2026-12-17 — `T-1`..`T-5`):**
   - **Task T-5 Complete (Sub-Phase `1.5`):**
     - Implemented `services/short_code.py` (ordered Base62 encode/decode, `RESERVED_WORDS`), `schemas/link.py` (`CreateLinkRequest` with `extra="forbid"`, `LinkResponse`), `services/links.py` (atomic `nextval` + 5-attempt savepoint loop, `resolve_link`), `api/routes/links.py` (`POST /api/links`), `api/routes/redirect.py` (`GET /{code}` mounted LAST in `main.py`).
-    - Added `tests/unit/test_short_code.py` and `tests/integration/test_links_core.py` (38 tests passing, including 16-thread concurrent creation), plus live `curl.exe` smoke test against Docker Compose (`201` `"4c92"`, `302` + `Cache-Control: no-store`, `404 LINK_NOT_FOUND`).
+    - Added `tests/unit/test_short_code.py` and `tests/integration/test_links_core.py` (38 tests passing, including 16-thread concurrent creation), plus live `curl.exe` smoke test against Docker Compose (`201` `"4c92"`, `302` + `Cache-Control: no-store`, `404 LINK_NOT_FOUND`), and verified GitHub Actions CI (`49945271509` passed).
 - **Task T-4 Complete (2026-12-17 — Sub-Phase `1.4`):**
   - Added `db/base.py`, `db/models.py` (`ApiKey`, `Link` with `Identity(start=1_000_000)`, `TIMESTAMPTZ`, `ON DELETE SET NULL`), `db/session.py`, and lazy `lifespan` engine wiring in `main.py`.
   - Initialized Alembic (`alembic.ini`, `alembic/env.py`, `alembic/versions/0001_initial_schema.py`), copied Alembic files into `Dockerfile`, and wired `alembic upgrade head` into `docker-compose.yml` and `.github/workflows/ci.yml`.
