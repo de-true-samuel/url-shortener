@@ -32,7 +32,7 @@ If time runs short, skip tasks strictly in this order:
 ### Milestone 1: Walking Skeleton & Tooling
 - [x] **T-1:** Project hygiene, settings, error envelope, and static checks (`NFR-6`, `NFR-3`)
 - [x] **T-2:** Dockerfile and Docker Compose with Postgres 16 + Redis 7 (`NFR-7`)
-- [ ] **T-3:** GitHub Actions CI pipeline (lint, format, typecheck, tests) (`NFR-8`, `NFR-6`)
+- [x] **T-3:** GitHub Actions CI pipeline (lint, format, typecheck, tests) (`NFR-8`, `NFR-6`)
 - [ ] **T-4:** Database engine, ORM models (`api_keys`, `links`), and initial Alembic migration (`NFR-5`, `NFR-6`)
 - [ ] **T-5:** Walking skeleton — Base62 short-code generation, `POST /api/links`, and `GET /{code}` (`FR-1`, `FR-5`)
 
@@ -350,4 +350,4 @@ Update this table at the end of every task. Run the Requirements Audit prompt (`
 | **NFR-5** | Data integrity (DB unique index, UTC, cache invalidation/TTL) | T-4, T-7, T-8, T-9, T-12 | `db/models.py`, `alembic/`, `services/links.py` | `tests/integration/test_db_schema.py`, `tests/integration/test_link_management.py` | ⬜ Pending |
 | **NFR-6** | Maintainability (type hints, `ruff`, `mypy`, Alembic) | T-1, T-3, T-4 | `pyproject.toml`, `alembic/`, `.github/workflows/ci.yml` | CI workflow | ⬜ Pending |
 | **NFR-7** | Single-command `docker compose up` + live deployment | T-2, T-15 | `Dockerfile`, `docker-compose.yml` | Manual smoke test (`T-2` verified) & deployment verification | 🔧 Partial (`T-2` Compose verified) |
-| **NFR-8** | GitHub Actions CI on every push/PR | T-3 | `.github/workflows/ci.yml` | GitHub Actions run | ⬜ Pending |
+| **NFR-8** | GitHub Actions CI on every push/PR | T-3 | `.github/workflows/ci.yml` | GitHub Actions run *(verified on Phase 1 push)* | 🔧 Partial (`T-3` workflow committed; push at end of Phase 1) |

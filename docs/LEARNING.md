@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-3: GitHub Actions CI Pipeline
+
+- **Learned:** In GitHub Actions `services:`, `POSTGRES_DB: url_shortener_test` ensures both `DATABASE_URL` and `TEST_DATABASE_URL` hit the exact isolated test schema cleanly without needing a custom init SQL bind-mount in CI.
+- **Mistake / Surprise:** Removed the placeholder `.github/workflows/.gitkeep` file while adding `ci.yml` so Git stays clean.
+- **Next time:** Wire `alembic upgrade head` into `ci.yml` in `T-4` right after `alembic.ini` exists, then confirm the first live run on push.
+
 ## 2026-12-17 — Task T-2: Multi-Stage Dockerfile & Docker Compose
 
 - **Learned:** On Docker Desktop (WSL2), another running container can bind a host port (`5433`) without Windows `Get-NetTCPConnection` reporting a Windows PID—always check `docker ps` alongside host socket checks.
