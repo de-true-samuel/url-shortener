@@ -5,6 +5,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from url_shortener.api.routes.links import router as links_router
+from url_shortener.api.routes.redirect import router as redirect_router
 from url_shortener.core.config import Settings, get_settings
 from url_shortener.core.errors import register_exception_handlers
 from url_shortener.core.logging import configure_logging
@@ -39,6 +41,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @application.get("/health", tags=["Health"])
     def health_check() -> dict[str, str]:
         return {"status": "ok"}
+
+    application.include_router(links_router)
+    # Mount catch-all redirect route LAST so it never shadows /health, /docs, or /api/*.
+    application.include_router(redirect_router)
 
     return application
 

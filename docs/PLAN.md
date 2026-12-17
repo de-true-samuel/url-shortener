@@ -34,7 +34,7 @@ If time runs short, skip tasks strictly in this order:
 - [x] **T-2:** Dockerfile and Docker Compose with Postgres 16 + Redis 7 (`NFR-7`)
 - [x] **T-3:** GitHub Actions CI pipeline (lint, format, typecheck, tests) (`NFR-8`, `NFR-6`)
 - [x] **T-4:** Database engine, ORM models (`api_keys`, `links`), and initial Alembic migration (`NFR-5`, `NFR-6`)
-- [ ] **T-5:** Walking skeleton — Base62 short-code generation, `POST /api/links`, and `GET /{code}` (`FR-1`, `FR-5`)
+- [x] **T-5:** Walking skeleton — Base62 short-code generation, `POST /api/links`, and `GET /{code}` (`FR-1`, `FR-5`)
 
 ### Milestone 2: Validation, Aliases & Expiration
 - [ ] **T-6:** Strict URL validation, SSRF/private-IP blocking, and redirect-loop prevention (`FR-2`, `NFR-2`)
@@ -333,11 +333,11 @@ Update this table at the end of every task. Run the Requirements Audit prompt (`
 
 | Requirement | Description | Task(s) | Code Location(s) | Test Location(s) | Status |
 | --- | --- | --- | --- | --- | --- |
-| **FR-1** | Create short link (auto-generated Base62) | T-5 | `services/links.py`, `services/short_code.py`, `api/routes/links.py` | `tests/unit/test_short_code.py`, `tests/integration/test_links_core.py` | ⬜ Pending |
+| **FR-1** | Create short link (auto-generated Base62) | T-5 | `services/links.py`, `services/short_code.py`, `api/routes/links.py` | `tests/unit/test_short_code.py`, `tests/integration/test_links_core.py` | ✅ Done |
 | **FR-2** | Strict URL validation & abuse/SSRF/loop prevention | T-6 | `core/security.py`, `services/links.py` | `tests/unit/test_url_validation.py`, `tests/integration/test_url_validation_api.py` | ⬜ Pending |
 | **FR-3** | Custom aliases & reserved words *(Cut #3)* | T-7 | `services/short_code.py`, `services/links.py`, `schemas/link.py` | `tests/unit/test_short_code.py`, `tests/integration/test_custom_aliases.py` | ⬜ Pending |
 | **FR-4** | Link expiration (`expires_at`, `410 Gone`) *(Cut #2)* | T-8, T-9 | `schemas/link.py`, `services/links.py`, `api/routes/redirect.py` | `tests/integration/test_expiration.py`, `tests/integration/test_redirect_cache.py` | ⬜ Pending |
-| **FR-5** | Redirect `GET /{code}` (`302`, cache-aside, fallback) | T-5, T-9 | `api/routes/redirect.py`, `services/links.py`, `db/redis.py` | `tests/integration/test_links_core.py`, `tests/integration/test_redirect_cache.py` | ⬜ Pending |
+| **FR-5** | Redirect `GET /{code}` (`302`, cache-aside, fallback) | T-5, T-9 | `api/routes/redirect.py`, `services/links.py`, `db/redis.py` | `tests/integration/test_links_core.py`, `tests/integration/test_redirect_cache.py` | 🔧 Partial (`T-5` DB redirect done; Redis cache in `T-9`) |
 | **FR-6** | `GET` & `DELETE /api/links/{code}` + ownership + eviction *(Cut #4)* | T-12 | `api/routes/links.py`, `services/links.py` | `tests/integration/test_link_management.py` | ⬜ Pending |
 | **FR-7** | Hashed `X-API-Key` auth + operator CLI | T-11 | `core/security.py`, `services/auth.py`, `api/dependencies.py`, `cli.py` | `tests/unit/test_api_key_security.py`, `tests/integration/test_auth.py` | ⬜ Pending |
 | **FR-8** | Redis sliding-window rate limiting (`429` + headers) | T-10, T-11, T-12 | `services/rate_limit.py`, `api/dependencies.py` | `tests/unit/test_client_ip.py`, `tests/integration/test_rate_limit.py`, `tests/integration/test_auth.py`, `tests/integration/test_link_management.py` | ⬜ Pending |

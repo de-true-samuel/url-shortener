@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-5: Walking Skeleton (Create & Redirect)
+
+- **Learned:** Using `SELECT nextval(pg_get_serial_sequence('links', 'id'))` inside a bounded `begin_nested()` savepoint loop lets us Base62-encode the ID and insert `(id, code)` in a single atomic statement while cleanly skipping reserved words or alias collisions.
+- **Mistake / Surprise:** In PowerShell, passing `\"` inside single quotes sends literal backslashes to `curl.exe` (which our `422 VALIDATION_ERROR` handler caught immediately); piping JSON via `--data-binary "@-"` avoids shell-quoting drift.
+- **Next time:** Always verify `redirect_router` stays mounted LAST in `main.py` and keep `Route -> Service -> DB` boundaries strict as validation and caching layers are added.
+
 ## 2026-12-17 — Task T-4: Database Models, Session & Initial Alembic Migration
 
 - **Learned:** Defining `Identity(always=False, start=1_000_000)` directly on `links.id` ensures `TRUNCATE ... RESTART IDENTITY` resets the sequence back to `1_000_000` (not `1`) across isolated test runs.
