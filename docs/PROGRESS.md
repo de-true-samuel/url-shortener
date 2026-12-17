@@ -12,6 +12,9 @@
   - Created Architecture Decision Records `docs/decisions/ADR-001` through `ADR-008` (with explicit `Accepted` / `Open` status tracking).
   - Created target package folder structure (`src/url_shortener/{api/routes,core,db,schemas,services,static}`, `alembic/versions/`, `.github/workflows/`, `tests/{unit,integration}/`).
   - Created `.env.example`, hardened `.gitignore`, and initialized `README.md`.
+- **Task T-3 Complete (2026-12-17 — Sub-Phase `1.3`):**
+  - Created `.github/workflows/ci.yml` (`push` to `main` + `pull_request`), provisioning `postgres:16-alpine` (`url_shortener_test`) and `redis:7-alpine`, running `uv sync --frozen`, `ruff check`, `ruff format --check`, `mypy src tests`, and `pytest -v`.
+  - Validated YAML syntax and local quality gate (`T-4` will wire `alembic upgrade head` into `ci.yml`, and Phase 1 push will verify the live GitHub Actions run).
 - **Task T-2 Complete (2026-12-17 — Sub-Phase `1.2`):**
   - Created `.dockerignore`, multi-stage `Dockerfile` (`python:3.14-slim`, `uv:0.12.13`, non-root `app` user), `docker/init-test-db.sql`, and `docker-compose.yml` (`postgres:16-alpine` on host port `5434:5432`, `redis:7-alpine`, `app`).
   - Updated `core/config.py`, `tests/unit/test_config.py`, `.env.example`, and docs from host Postgres port `5433` → `5434` because an existing container (`routing_engine_db`) already occupied `5433`.
@@ -30,7 +33,7 @@
 
 ## In Progress
 
-- Phase 1 in progress — Sub-Phases `1.1` (`T-1`) & `1.2` (`T-2`) done; starting **Sub-Phase `1.3` (`T-3`: GitHub Actions CI)**.
+- Phase 1 in progress — Sub-Phases `1.1` (`T-1`), `1.2` (`T-2`), & `1.3` (`T-3`) done; starting **Sub-Phase `1.4` (`T-4`: DB Models & Initial Alembic Migration)**.
 
 ## Decisions Made
 
@@ -52,8 +55,8 @@
 
 ## Next Steps
 
-1. **Execute `T-3` (Sub-Phase `1.3`):** Add `.github/workflows/ci.yml` (`postgres:16-alpine` + `redis:7-alpine` service containers, `ruff`, `mypy`, `pytest`).
-2. **Execute `T-4` & `T-5` (Sub-Phases `1.4` & `1.5`):** SQLAlchemy models, Alembic initial migration (`START WITH 1000000`), and walking skeleton create/redirect endpoints.
+1. **Execute `T-4` (Sub-Phase `1.4`):** Add SQLAlchemy `ApiKey` & `Link` models, initial Alembic migration (`START WITH 1000000`), wire `alembic upgrade head` into `docker-compose.yml` & `.github/workflows/ci.yml`, and test against real Postgres.
+2. **Execute `T-5` (Sub-Phase `1.5`):** Walking skeleton create (`POST /api/links`) and redirect (`GET /{code}`) end-to-end, then push Phase 1 to `origin/main` and confirm green GitHub Actions CI.
 
 ## Gotchas for Next Session
 
