@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from url_shortener.core.errors import AppError
 from url_shortener.core.logging import get_logger
+from url_shortener.core.security import validate_target_url
 from url_shortener.db.models import Link
 from url_shortener.schemas.link import LinkResponse
 from url_shortener.services.short_code import encode_base62, is_reserved_code
@@ -42,16 +43,17 @@ def create_link(
     *,
     target_url: str,
     base_url: str,
+    max_url_length: int = 2048,
+    block_private_ips: bool = True,
     api_key_id: int | None = None,
 ) -> LinkResponse:
     """Create a short link using atomic sequence allocation and Base62 encoding."""
-    cleaned_url = target_url.strip()
-    if not cleaned_url:
-        raise AppError(
-            status_code=422,
-            code="VALIDATION_ERROR",
-            message="Target URL must not be empty.",
-        )
+    cleaned_url = validate_target_url(
+        target_url,
+        base_url=base_url,
+        max_url_length=max_url_length,
+        block_private_ips=block_private_ips,
+    )
 
     for _ in range(MAX_CODE_GENERATION_ATTEMPTS):
         link_id = int(

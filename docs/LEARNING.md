@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-6: Strict URL Validation, SSRF & Loop Prevention
+
+- **Learned:** Unwrapping IPv4-mapped IPv6 (`ip.ipv4_mapped`), stripping trailing dots on hostnames (`localhost.`), and catching `ValueError` on `urlsplit`/`.port` eliminates sneaky SSRF bypasses and 500 crashes from malformed ports or brackets.
+- **Mistake / Surprise:** Without a distinct non-localhost `BASE_URL` (e.g., `https://sho.rt`) in integration tests, `http://localhost:8000` collides with the self-loop check before reaching `FORBIDDEN_TARGET_HOST`.
+- **Next time:** Always encode exact validation check precedence in the spec and test with distinct hosts for loop vs private-IP checks.
+
 ## 2026-12-17 — Task T-5: Walking Skeleton (Create & Redirect)
 
 - **Learned:** Using `SELECT nextval(pg_get_serial_sequence('links', 'id'))` inside a bounded `begin_nested()` savepoint loop lets us Base62-encode the ID and insert `(id, code)` in a single atomic statement while cleanly skipping reserved words or alias collisions.

@@ -37,7 +37,7 @@ If time runs short, skip tasks strictly in this order:
 - [x] **T-5:** Walking skeleton — Base62 short-code generation, `POST /api/links`, and `GET /{code}` (`FR-1`, `FR-5`)
 
 ### Milestone 2: Validation, Aliases & Expiration
-- [ ] **T-6:** Strict URL validation, SSRF/private-IP blocking, and redirect-loop prevention (`FR-2`, `NFR-2`)
+- [x] **T-6:** Strict URL validation, SSRF/private-IP blocking, and redirect-loop prevention (`FR-2`, `NFR-2`)
 - [ ] **T-7:** Custom aliases and reserved-word protection (`FR-3`, `NFR-5`) *(Cut Order #3)*
 - [ ] **T-8:** Link expiration (`expires_at`, UTC enforcement, `410 Gone`) (`FR-4`, `NFR-5`) *(Cut Order #2)*
 
@@ -334,7 +334,7 @@ Update this table at the end of every task. Run the Requirements Audit prompt (`
 | Requirement | Description | Task(s) | Code Location(s) | Test Location(s) | Status |
 | --- | --- | --- | --- | --- | --- |
 | **FR-1** | Create short link (auto-generated Base62) | T-5 | `services/links.py`, `services/short_code.py`, `api/routes/links.py` | `tests/unit/test_short_code.py`, `tests/integration/test_links_core.py` | ✅ Done |
-| **FR-2** | Strict URL validation & abuse/SSRF/loop prevention | T-6 | `core/security.py`, `services/links.py` | `tests/unit/test_url_validation.py`, `tests/integration/test_url_validation_api.py` | ⬜ Pending |
+| **FR-2** | Strict URL validation & abuse/SSRF/loop prevention | T-6 | `core/security.py`, `services/links.py` | `tests/unit/test_url_validation.py`, `tests/integration/test_url_validation_api.py` | ✅ Done |
 | **FR-3** | Custom aliases & reserved words *(Cut #3)* | T-7 | `services/short_code.py`, `services/links.py`, `schemas/link.py` | `tests/unit/test_short_code.py`, `tests/integration/test_custom_aliases.py` | ⬜ Pending |
 | **FR-4** | Link expiration (`expires_at`, `410 Gone`) *(Cut #2)* | T-8, T-9 | `schemas/link.py`, `services/links.py`, `api/routes/redirect.py` | `tests/integration/test_expiration.py`, `tests/integration/test_redirect_cache.py` | ⬜ Pending |
 | **FR-5** | Redirect `GET /{code}` (`302`, cache-aside, fallback) | T-5, T-9 | `api/routes/redirect.py`, `services/links.py`, `db/redis.py` | `tests/integration/test_links_core.py`, `tests/integration/test_redirect_cache.py` | 🔧 Partial (`T-5` DB redirect done; Redis cache in `T-9`) |
@@ -344,7 +344,7 @@ Update this table at the end of every task. Run the Requirements Audit prompt (`
 | **FR-9** | Plain HTML + vanilla JS web page (`GET /`) | T-13 | `static/index.html`, `api/routes/web.py` | `tests/integration/test_web_ui.py` (+ manual browser check) | ⬜ Pending |
 | **FR-10** | Health check (`GET /health`) & OpenAPI (`/docs`) | T-1, T-14 | `api/routes/health.py`, `main.py` | `tests/integration/test_health.py` | 🔧 Partial (stub `/health` exists) |
 | **NFR-1** | Cached redirect `< 10ms` app-side; cache miss repopulates | T-9, T-14 | `services/links.py`, `db/redis.py` | `tests/integration/test_redirect_cache.py` | ⬜ Pending |
-| **NFR-2** | URL security (scheme, length, private IP, loop) | T-6 | `core/security.py` | `tests/unit/test_url_validation.py`, `tests/integration/test_url_validation_api.py` | ⬜ Pending |
+| **NFR-2** | URL security (scheme, length, private IP, loop) | T-6 | `core/security.py` | `tests/unit/test_url_validation.py`, `tests/integration/test_url_validation_api.py` | ✅ Done |
 | **NFR-3** | Secrets hygiene (hashed keys, no plain-text logs, `.env.example`) | T-1, T-11 | `core/config.py`, `core/security.py`, `core/logging.py`, `.env.example` | `tests/unit/test_config.py`, `tests/unit/test_api_key_security.py`, `tests/integration/test_auth.py` | 🔧 Partial (`T-1` config/logging/pre-commit done) |
 | **NFR-4** | Redis outage resilience (fallback to Postgres) | T-9, T-14 | `services/links.py`, `db/redis.py`, `api/routes/health.py` | `tests/integration/test_redirect_cache.py`, `tests/integration/test_health.py` | ⬜ Pending |
 | **NFR-5** | Data integrity (DB unique index, UTC, cache invalidation/TTL) | T-4, T-7, T-8, T-9, T-12 | `db/models.py`, `alembic/`, `services/links.py` | `tests/integration/test_db_schema.py`, `tests/integration/test_link_management.py` | 🔧 Partial (`T-4` schema/indexes/UTC/identity verified) |
