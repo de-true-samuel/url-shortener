@@ -80,3 +80,12 @@ A task is **not** done until all of the following are true:
 - [ ] `docs/PLAN.md` (task status + traceability table), `docs/PROGRESS.md`, and `docs/LEARNING.md` (3-line reflection) are updated; any recurring correction is codified in `AGENTS.md`.
 - [ ] Changes are committed with a clear, ID-tagged commit message after owner review.
 - [ ] Final handoff summary reports: files changed, verification commands & results, acceptance criteria status, and anything uncertain.
+
+## Per-Phase Completion Gate
+
+After completing every phase in `docs/IMPLEMENTATION_GUIDE.md`, check off that phase's **Phase Close-Out To-Do** checklist before reporting the phase done:
+
+- [ ] **Options & open defaults:** Pick documented defaults (`Recommended Default` / `Proposed (Default)`); if any required option has **no decided default**, **stop immediately** at that exact sub-phase gate and ask the owner before proceeding.
+- [ ] **Plan fidelity:** Execute all sub-phases of the phase strictly in order per `docs/IMPLEMENTATION_GUIDE.md` (TDD-first, all tests/lint/typecheck passing).
+- [ ] **Post-stage documentation review:** Review `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/IMPLEMENTATION_GUIDE.md`, `docs/PROGRESS.md`, `docs/LEARNING.md`, and `docs/decisions/` to verify everything matches the implementation.
+- [ ] **Commit & push phase:** Check off the phase's `Phase X Close-Out To-Do` in `docs/IMPLEMENTATION_GUIDE.md`, commit cleanly to `main`, push to `origin/main`, and verify GitHub Actions CI passes.

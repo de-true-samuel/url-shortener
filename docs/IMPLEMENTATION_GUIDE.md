@@ -39,6 +39,16 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
 6. **Verify & Review:** Run lint, format, typecheck, `pytest`, and manual `curl`/browser checks yourself. Open a fresh session and run [PROMPTS.md §4 (Skeptical Diff Review)](PROMPTS.md#4-skeptical-diff-review-run-in-a-fresh-session-after-a-task). Optionally run [PROMPTS.md §7 (Explain & Quiz)](PROMPTS.md#7-learn--quiz-yourself-tutor-mode) on tricky modules.
 7. **Handoff & Commit:** Update [PLAN.md](PLAN.md) (checkbox + traceability matrix), [PROGRESS.md](PROGRESS.md) ([PROMPTS.md §8](PROMPTS.md#8-end-of-session-handoff)), and [LEARNING.md](LEARNING.md), then commit everything on your task branch with an ID-tagged Conventional Commit and merge to `main` so `main` stays clean for the next sub-phase.
 
+### Per-Phase Execution Sequence & Exit To-Do (Owner Directive)
+
+For **every** phase (`Phase 0`–`Phase 7`), follow this exact operational sequence and check off the **Phase Close-Out To-Do** at the end of the phase before moving on:
+
+1. **Resolve Options (Defaults First, Stop on Undecided):** Pick the documented default (`Recommended Default` / `Proposed (Default)`) for any option that has one. For any option whose default has **not** been decided, **stop development immediately** at the exact sub-phase where it is needed and ask the owner for feedback on that requirement (plus any related choices needed for that phase) before proceeding.
+2. **Follow the Implementation Plan:** Execute every sub-phase (`X.1`..`X.N`) sequentially (TDD-first, full `ruff` / `mypy` / `pytest` verification).
+3. **Review Documentation After Completing the Stage:** Cross-check `SPEC.md`, `ARCHITECTURE.md`, `PLAN.md`, `IMPLEMENTATION_GUIDE.md`, `PROGRESS.md`, `LEARNING.md`, and `docs/decisions/` against the implemented code and tests so docs stay accurate.
+4. **Check Off the Phase To-Do & Commit:** Mark every item in that phase's `Phase Close-Out To-Do` below as complete (`[x]`) and merge/commit cleanly onto `main`.
+5. **Push to GitHub & Confirm CI:** Push `main` to `origin/main` and confirm GitHub Actions CI passes before declaring the phase finished.
+
 ---
 
 ## Master Phase Overview
@@ -97,6 +107,13 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   2. Start Docker Desktop and confirm `docker info` succeeds so Postgres 16 and Redis 7 containers can boot in Phase 1.
   3. Verify `git status` is clean before branching for `T-1`.
 - **Exit Gate:** Local Docker daemon active, `uv run pytest -v` green, `main` clean.
+
+### Phase 0 Close-Out To-Do
+- [x] Pick documented defaults (`ADR-001`–`007`, `Q1`, `Q3`–`Q7`, `Q9`–`Q10`); stop immediately at undecided options (`Q2` / `ADR-008` deferred until needed) and ask for feedback.
+- [x] Execute Phase 0 sub-phases (`0.1`–`0.3`) strictly per `IMPLEMENTATION_GUIDE.md`.
+- [x] Review `SPEC.md`, `ARCHITECTURE.md`, `PLAN.md`, `IMPLEMENTATION_GUIDE.md`, `PROGRESS.md`, and `docs/decisions/` after completing the stage.
+- [x] Commit Phase 0 decisions & readiness updates cleanly on `main`.
+- [x] Push `main` to GitHub (`origin/main`).
 
 ---
 
@@ -210,6 +227,13 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   4. **Review & Handoff:** Skeptical diff review ([PROMPTS.md §4](PROMPTS.md#4-skeptical-diff-review-run-in-a-fresh-session-after-a-task)); commit `feat(links): add Base62 link creation and 302 redirect walking skeleton (T-5, FR-1, FR-5)`.
 - **Exit Gate (Milestone 1 Complete):** Full walking skeleton works end-to-end in Docker Compose and passes CI on GitHub.
 
+### Phase 1 Close-Out To-Do
+- [x] Confirm any open options/defaults needed for Phase 1 (`Q6` verified against `starlette 1.7.0`, host Postgres port `5434`).
+- [x] Execute Phase 1 sub-phases (`1.1`–`1.5`, `T-1`–`T-5`) strictly per `IMPLEMENTATION_GUIDE.md` with green `ruff`, `mypy`, `pytest`, and Docker Compose smoke check.
+- [x] Review `SPEC.md`, `ARCHITECTURE.md`, `PLAN.md`, `IMPLEMENTATION_GUIDE.md`, `PROGRESS.md`, `LEARNING.md`, and `docs/decisions/` after completing the stage.
+- [x] Merge and commit Phase 1 changes onto `main`.
+- [x] Push `main` to GitHub (`origin/main`) and verify GitHub Actions CI is green.
+
 ---
 
 ## Phase 2: Input Security, Aliases & Expiration
@@ -270,6 +294,13 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   3. **Verify, Review & Handoff:** Run full checks; commit `feat(links): add UTC link expiration and 410 Gone handling (T-8, FR-4)`.
 - **Exit Gate (Milestone 2 Complete):** Validation, aliases, and expiration all verified and committed.
 
+### Phase 2 Close-Out To-Do
+- [x] Check phase options/decisions (paused on undecided `Q2`/`ADR-008`; per owner, deferred `Q2` & `T-15` to Post-Dev Phase 6).
+- [x] Execute Phase 2 sub-phases (`2.1`–`2.3`, `T-6`–`T-8`) strictly per `IMPLEMENTATION_GUIDE.md` with green `ruff`, `mypy`, and `pytest`.
+- [x] Review `SPEC.md`, `ARCHITECTURE.md`, `PLAN.md`, `IMPLEMENTATION_GUIDE.md`, `PROGRESS.md`, `LEARNING.md`, and `docs/decisions/` after completing the stage.
+- [x] Merge and commit Phase 2 changes onto `main`.
+- [x] Push `main` to GitHub (`origin/main`) and verify GitHub Actions CI is green.
+
 ---
 
 ## Phase 3: Redis Caching, Rate Limiting & Mid-Build Audit
@@ -327,6 +358,13 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   1. Open a fresh session and run [PROMPTS.md §5](PROMPTS.md#5-requirements-traceability-audit-after-milestone-3--milestone-5) against Milestones 1–3 (`FR-1`..`FR-5`, `FR-8`, baseline `FR-10`, `NFR-1`, `NFR-2`, partial `NFR-3`, `NFR-4`..`NFR-8`).
   2. Fix any missing test coverage or untraced scope creep before starting Phase 4, and update the Traceability Matrix in [PLAN.md](PLAN.md#requirements-traceability-matrix).
 - **Exit Gate (Milestone 3 Complete):** Zero untraced code; all Milestone 1–3 requirements verified with concrete test references.
+
+### Phase 3 Close-Out To-Do
+- [x] Confirm Phase 3 defaults (`ADR-004` / `Q10`, `ADR-005` / `Q7` `Accepted`) before implementation.
+- [x] Execute Phase 3 sub-phases (`3.1`–`3.3`, `T-9`–`T-10` + Milestone 3 traceability audit) strictly per `IMPLEMENTATION_GUIDE.md` with green `ruff`, `mypy`, and `pytest`.
+- [x] Review and reconcile `SPEC.md`, `ARCHITECTURE.md`, `PLAN.md`, `IMPLEMENTATION_GUIDE.md`, `PROGRESS.md`, `LEARNING.md`, and `docs/decisions/` after completing the audit.
+- [x] Merge and commit Phase 3 changes onto `main`.
+- [x] Push `main` to GitHub (`origin/main`) and verify GitHub Actions CI is green.
 
 ---
 
@@ -398,6 +436,13 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   4. **Review, Handoff & Commit:** Update docs; commit `feat(web): add plain HTML and vanilla JS shortener page (T-13, FR-9)`.
 - **Exit Gate (Milestone 4 Complete):** Recruiter can open `http://localhost:8000/`, shorten a URL, and follow the redirect in under 60 seconds.
 
+### Phase 4 Close-Out To-Do
+- [x] Confirm Phase 4 defaults (`ADR-006` / `Q4`, `Q5`, `ADR-007` `Accepted`) before implementation.
+- [x] Execute Phase 4 sub-phases (`4.1`–`4.3`, `T-11`–`T-13`) strictly per `IMPLEMENTATION_GUIDE.md` with green `ruff`, `mypy`, `pytest`, and Docker Compose smoke check.
+- [x] Review `SPEC.md`, `ARCHITECTURE.md`, `PLAN.md`, `IMPLEMENTATION_GUIDE.md`, `PROGRESS.md`, `LEARNING.md`, and `docs/decisions/` after completing the stage.
+- [x] Merge and commit Phase 4 changes onto `main`.
+- [x] Push `main` to GitHub (`origin/main`) and verify GitHub Actions CI is green.
+
 ---
 
 ## Phase 5: Observability, Hardening & Pre-Release Verification
@@ -440,6 +485,13 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   3. Run a clean-room Docker smoke test: `docker compose down -v && docker compose up --build -d`, exercise `GET /`, `POST /api/links`, `GET /{code}`, `GET /health`, then `docker compose down -v`.
   4. Update `PLAN.md` Traceability Matrix, `PROGRESS.md`, and `LEARNING.md`, then commit `feat(observability): add deep Postgres/Redis health checks and OpenAPI polish (T-14, FR-10)` and merge to `main`.
 - **Exit Gate (Milestone 5 Complete):** 100% of in-scope `FR-*` and `NFR-*` green in CI and locally; clean-room Docker Compose verified; ready for production deployment.
+
+### Phase 5 Close-Out To-Do
+- [ ] Verify all Phase 5 defaults/decisions; stop immediately if any undecided option blocks progress and ask owner before proceeding.
+- [ ] Execute Phase 5 sub-phases (`5.1`–`5.2`, `T-14`) strictly per `IMPLEMENTATION_GUIDE.md` (TDD-first, green `ruff`, `mypy`, `pytest`, clean-room Docker check).
+- [ ] Review `SPEC.md`, `ARCHITECTURE.md`, `PLAN.md`, `IMPLEMENTATION_GUIDE.md`, `PROGRESS.md`, `LEARNING.md`, and `docs/decisions/` after completing the stage.
+- [ ] Check off this To-Do, merge, and commit Phase 5 changes onto `main`.
+- [ ] Push `main` to GitHub (`origin/main`) and verify GitHub Actions CI is green.
 
 ---
 
@@ -518,6 +570,13 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   3. Update `PLAN.md`, `PROGRESS.md`, and `LEARNING.md`, then commit `docs(readme): add live demo link, CI badge, and final portfolio docs (T-16)` and merge to `main`.
 - **Exit Gate (MVP COMPLETE):** All 8 MVP Definition of Done items in [BRIEF.md §3](BRIEF.md#3-definition-of-done-mvp) and [PROBLEM.md §6](PROBLEM.md#6-success-metrics--definition-of-done-mvp) are 100% satisfied.
 
+### Phase 6 Close-Out To-Do
+- [ ] Stop at Sub-Phase `6.1` (`Q2` / `ADR-008`, undecided hosting platform) and ask the owner for explicit hosting/plan selection before provisioning (`6.2`).
+- [ ] Execute Phase 6 sub-phases (`6.1`–`6.4`, `Q2`, `T-15`–`T-16`) strictly per `IMPLEMENTATION_GUIDE.md` and record live smoke-test verification.
+- [ ] Review `README.md`, `SPEC.md`, `ARCHITECTURE.md`, `PLAN.md`, `IMPLEMENTATION_GUIDE.md`, `PROGRESS.md`, `LEARNING.md`, and `docs/decisions/` after completing the stage.
+- [ ] Check off this To-Do, merge, and commit Phase 6 changes onto `main`.
+- [ ] Push `main` to GitHub (`origin/main`) and verify GitHub Actions CI is green.
+
 ---
 
 ## Phase 7: Post-MVP Stretch Goals (Optional — Only After Phase 6 Exit Gate)
@@ -539,6 +598,13 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   1. Add a reproducible `locust` or `k6` script (e.g., `scripts/load_test.py` or `scripts/load_test.js`) testing cached `GET /{code}` throughput and p50/p95/p99 latency against the Docker Compose stack (never hammer a shared free-tier host without checking TOS).
   2. Record exact hardware/concurrency conditions and measured numbers in `README.md`.
 - **Exit Gate:** Reproducible load test script + honest, contextualized benchmark numbers added to `README.md`.
+
+### Phase 7 Close-Out To-Do
+- [ ] Confirm `Q8` (stretch goals opt-in + analytics details) with the owner before starting `7.1`.
+- [ ] Execute Phase 7 sub-phases (`7.1`–`7.2`, `T-17`) strictly per `IMPLEMENTATION_GUIDE.md` (TDD-first, green `ruff`, `mypy`, `pytest`).
+- [ ] Review `README.md`, `SPEC.md`, `ARCHITECTURE.md`, `PLAN.md`, `IMPLEMENTATION_GUIDE.md`, `PROGRESS.md`, `LEARNING.md`, and `docs/decisions/` after completing the stage.
+- [ ] Check off this To-Do, merge, and commit Phase 7 changes onto `main`.
+- [ ] Push `main` to GitHub (`origin/main`) and verify GitHub Actions CI is green.
 
 ---
 

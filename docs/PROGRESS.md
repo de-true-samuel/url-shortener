@@ -91,6 +91,7 @@
   - `Q6`: Keep `httpx2` in `[dependency-groups].dev` (verified required by `starlette 1.7.0` `TestClient`).
   - Host Postgres port: Map Docker Compose Postgres to host `5434:5432` (`.env.example` uses `localhost:5434`) so local `postgresql-x64-18` (`5432`) and other containers (`5433`) remain untouched.
   - Deployment timing: Deferred hosting platform selection (`Q2` / `ADR-008`) and deployment (`T-15`) to Post-Development Phase 6 (`Sub-Phase 6.1`) so all v1 specs (`T-1`..`T-14`) are implemented first.
+  - Per-phase close-out gate: Added permanent `Per-Phase Execution Sequence & Exit To-Do` and per-phase `Phase X Close-Out To-Do` checklists in `docs/IMPLEMENTATION_GUIDE.md` and `AGENTS.md`.
 - **Open (Undecided — Deferred to Post-Dev Phase 6):** Production hosting platform (`Q2` / `ADR-008`, Sub-Phase `6.1` / `T-15`), stretch goals (`Q8`, post-MVP).
 
 ## Known Issues / Existing Workspace Tech Debt (Address in T-1)
