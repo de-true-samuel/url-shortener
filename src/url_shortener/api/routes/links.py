@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from url_shortener.api.dependencies import enforce_create_link_rate_limit, get_app_settings
 from url_shortener.core.config import Settings
+from url_shortener.db.models import ApiKey
 from url_shortener.db.session import get_db
 from url_shortener.schemas.link import CreateLinkRequest, LinkResponse
 from url_shortener.services.links import create_link
@@ -18,10 +19,10 @@ router = APIRouter(prefix="/api/links", tags=["Links"])
     "",
     status_code=status.HTTP_201_CREATED,
     response_model=LinkResponse,
-    dependencies=[Depends(enforce_create_link_rate_limit)],
 )
 def create_short_link(
     payload: CreateLinkRequest,
+    api_key: Annotated[ApiKey | None, Depends(enforce_create_link_rate_limit)],
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_app_settings)],
 ) -> LinkResponse:
@@ -34,4 +35,5 @@ def create_short_link(
         expires_at=payload.expires_at,
         max_url_length=settings.max_url_length,
         block_private_ips=settings.block_private_ips,
+        api_key_id=api_key.id if api_key is not None else None,
     )

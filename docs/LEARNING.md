@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-11: Hashed API-Key Auth, Key Rate-Limit Tier & CLI
+
+- **Learned:** Making `enforce_create_link_rate_limit` depend directly on `get_optional_api_key` guarantees FastAPI validates `X-API-Key` before checking rate limits, preventing unauthenticated/revoked keys from consuming IP quota.
+- **Mistake / Surprise:** FastAPI's built-in `APIKeyHeader(auto_error=False)` internally coerces an empty `X-API-Key: ""` header to `None`, which would silently downgrade empty headers to anonymous unless inspected via `request.headers.get("x-api-key")`.
+- **Next time:** Keep `APIKeyHeader` in the signature for OpenAPI Swagger UI documentation while checking raw header presence explicitly whenever an empty header must trigger `401`.
+
 ## 2026-12-17 — Task T-10: Atomic Redis Sliding-Window Rate Limiter
 
 - **Learned:** Putting `ZREMRANGEBYSCORE`, `ZCARD`, `ZRANGE WITHSCORES`, and conditional `ZADD` + `PEXPIRE` inside one Redis Lua script guarantees exact quota enforcement under concurrent bursts while ensuring rejected `429` requests never pollute the sorted set.
