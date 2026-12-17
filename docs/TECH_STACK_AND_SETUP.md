@@ -180,7 +180,7 @@ Do **not** install these manually ahead of `T-1` — add them cleanly in `T-1` o
 | --- | --- | --- | --- | --- |
 | `pytest` | Installed (`9.1.1`) | Unit (`tests/unit/`) & integration (`tests/integration/`) runner | `uv run pytest -v` | All tests `PASSED`, exit code `0` |
 | `httpx` | Installed (`0.28.1` via `fastapi[standard]`) | Backing client for FastAPI `TestClient` | `uv run python -c "import httpx; print(httpx.__version__)"` | `0.28.x` |
-| `httpx2` | Installed (`2.13.1`) — **Remove in `T-1` (`Q6`)** | Unintentional extra; `fastapi[standard]` already bundles `httpx` | `Select-String -Path pyproject.toml -Pattern "httpx2"` | Removed in `T-1` |
+| `httpx2` | Installed (`2.18.1`) — **Kept in `T-1` (`Q6`)** | Required by `starlette 1.7.0` `TestClient` (using `httpx` alone emits deprecation warning) | `uv run python -c "import httpx2; print(httpx2.__version__)"` | `2.18.x` |
 | `ruff` | Installed (`0.17.1`) | Fast linter + formatter (`check` & `format --check`) | `uv run ruff check . && uv run ruff format --check .` | `All checks passed!` & files formatted *(note: `tests/test_health.py` has 1 pre-existing `I001` error fixed in `T-1`)* |
 | `mypy` | **Add in `T-1`** | Static type checker across `src/` & `tests/` (`NFR-6`) | `uv run mypy src tests` | `Success: no issues found` |
 | `pre-commit` | Installed (`4.7.0`); **config in `T-1`** | Runs `ruff` & secret/merge-conflict checks before `git commit` | `uv run pre-commit --version` & (after `T-1`) `uv run pre-commit run --all-files` | All hooks `Passed` |

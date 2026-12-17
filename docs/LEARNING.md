@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-1: Core Hygiene, Settings, Error Envelope & Static Checks
+
+- **Learned:** Checking installed library source (`starlette/testclient.py`) during TDD Red prevented a false cleanup—Starlette `1.7.0` explicitly requires `httpx2` for `TestClient` and `mypy` type checking.
+- **Mistake / Surprise:** `Settings(_env_file=None)` triggers a mypy `call-arg` error under strict mode; using `monkeypatch.chdir(tmp_path)` in unit tests tests real `.env`-absent defaults cleanly without private arguments.
+- **Next time:** Always verify deprecation warnings in installed package source before deleting an unfamiliar dev dependency.
+
 ## 2026-12-17 — Phase 0: Pre-Flight Decisions & Environment Readiness
 
 - **Learned:** Checking host ports and running a non-destructive `uv run --with ...` dry-run wheel check in Phase 0 catches environment collisions (like local `postgresql-x64-18` already holding port `5432`) and verifies Python `3.14.3` wheel availability before touching a single line of application code.

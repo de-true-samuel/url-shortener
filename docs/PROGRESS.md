@@ -12,6 +12,10 @@
   - Created Architecture Decision Records `docs/decisions/ADR-001` through `ADR-008` (with explicit `Accepted` / `Open` status tracking).
   - Created target package folder structure (`src/url_shortener/{api/routes,core,db,schemas,services,static}`, `alembic/versions/`, `.github/workflows/`, `tests/{unit,integration}/`).
   - Created `.env.example`, hardened `.gitignore`, and initialized `README.md`.
+- **Task T-1 Complete (2026-12-17 — Sub-Phase `1.1`):**
+  - Updated `pyproject.toml` (`pydantic-settings`, `sqlalchemy`, `psycopg[binary]`, `alembic`, `redis`, dev `mypy`, `[tool.ruff]`, `[tool.mypy]`, `[tool.pytest.ini_options]`; removed broken `[project.scripts]`; kept `httpx2` after confirming `starlette 1.7.0` `TestClient` requires it) and `.pre-commit-config.yaml`.
+  - Implemented `core/config.py` (`Settings` with `postgres://`/`postgresql://` normalization & `APP_ENV=production` fail-fast guard), `schemas/error.py`, `core/errors.py` (`AppError` with `headers` + global handlers), `core/logging.py`, and `main.py` (`create_app()`, `app = create_app()`, zero I/O at import time).
+  - Moved `tests/test_health.py` → `tests/integration/test_health.py` (`url_shortener.main`) and added `tests/unit/test_config.py` and `tests/unit/test_errors.py` (`14 passed`, `ruff` & `mypy` clean).
 - **Phase 0 Complete (2026-12-17 — Sub-Phases `0.1`, `0.2`, `0.3`):**
   - **Sub-Phase `0.1`:** Confirmed `Q1` (stay on **Python `3.14`**, `python:3.14-slim` in Docker; dry-run wheel check verified `sqlalchemy`, `psycopg[binary]`, `alembic`, `redis`, and `mypy` wheels on `3.14.3`) and `Q6` (remove `httpx2` in `T-1`).
   - **Sub-Phase `0.2`:** Picked and accepted all default ADRs (`ADR-001`–`ADR-006`; `ADR-007` already accepted).
@@ -22,7 +26,7 @@
 
 ## In Progress
 
-- Phase 0 (`Sub-Phases 0.1`–`0.3`) complete and verified — ready to begin **Phase 1 / Milestone 1 (`T-1`, Sub-Phase `1.1`)**.
+- Phase 1 in progress — Sub-Phase `1.1` (`T-1`) done; starting **Sub-Phase `1.2` (`T-2`: Dockerfile & Docker Compose)**.
 
 ## Decisions Made
 
@@ -40,15 +44,12 @@
 
 ## Known Issues / Existing Workspace Tech Debt (Address in T-1)
 
-1. **Existing `ruff` lint error:** `tests/test_health.py:1` currently has an unsorted import block (`I001`) and imports `from src.url_shortener.main import app` instead of `from url_shortener.main import app`. Move/fix in `T-1`.
-2. **Broken script entry point:** `pyproject.toml` declares `[project.scripts] url-shortener = "url_shortener:main"`, but `src/url_shortener/__init__.py` is empty (no `main` symbol). Remove in `T-1`.
-3. **Unintentional dev dependency (`Q6` — Accepted to remove):** `pyproject.toml` lists `httpx2>=2.13.1` in `[dependency-groups].dev` (`fastapi[standard]` already bundles `httpx`). Remove in `T-1`.
+- *(All `T-1` workspace tech-debt items resolved: `tests/test_health.py` moved & fixed, broken script entry removed, `httpx2` verified required by `starlette 1.7.0` and kept.)*
 
 ## Next Steps
 
-1. **Execute Phase 1 / Milestone 1 (`T-1`, Sub-Phase `1.1`):** Create branch `feat/t-1-core-setup`, clean up `pyproject.toml` (Python `>=3.14`, add runtime deps + `mypy`, remove `httpx2` & broken script entry), add `.pre-commit-config.yaml`, `core/config.py` (with `postgres://` normalization + prod fail-fast guard), `core/errors.py`, `core/logging.py`, and move/fix `tests/test_health.py` → `tests/integration/test_health.py`.
-2. **Execute `T-2` & `T-3`:** `Dockerfile` (`python:3.14-slim`) + `docker-compose.yml` (Postgres `5433:5432` + Redis `6379:6379`) and GitHub Actions CI.
-3. **Execute `T-4` & `T-5`:** Alembic initial migration + working create/redirect vertical slice.
+1. **Execute `T-2` & `T-3` (Sub-Phases `1.2` & `1.3`):** Multi-stage `Dockerfile` (`python:3.14-slim`) + `docker-compose.yml` (Postgres `5433:5432` + `docker/init-test-db.sql` + Redis `6379:6379`) and GitHub Actions CI.
+2. **Execute `T-4` & `T-5` (Sub-Phases `1.4` & `1.5`):** SQLAlchemy models, Alembic initial migration (`START WITH 1000000`), and walking skeleton create/redirect endpoints.
 
 ## Gotchas for Next Session
 
