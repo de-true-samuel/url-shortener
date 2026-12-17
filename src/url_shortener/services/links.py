@@ -1,7 +1,10 @@
-"""Link creation and redirect resolution business logic (T-5, FR-1, FR-5)."""
+"""Link creation and redirect resolution business logic (T-5, T-7, T-8, T-9)."""
 
+import json
 from datetime import UTC, datetime
 
+from redis import Redis
+from redis.exceptions import RedisError
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -160,8 +163,119 @@ def create_link(
     )
 
 
-def resolve_link(db: Session, code: str) -> str:
-    """Resolve an active, non-expired short code to its target_url."""
+def link_cache_key(code: str) -> str:
+    """Return the Redis key used to cache redirect targets for a short code."""
+    return f"link:{code}"
+
+
+def compute_cache_ttl_seconds(
+    expires_at: datetime | None,
+    *,
+    default_ttl_seconds: int = 3600,
+    now_utc: datetime | None = None,
+) -> int | None:
+    """Compute cache TTL capped by expires_at, returning None when < 1s remains or uncacheable."""
+    if default_ttl_seconds <= 0:
+        return None
+    if expires_at is None:
+        return default_ttl_seconds
+    current_utc = _to_utc(now_utc) if now_utc is not None else datetime.now(UTC)
+    remaining = (_to_utc(expires_at) - current_utc).total_seconds()
+    if remaining < 1.0:
+        return None
+    return min(default_ttl_seconds, int(remaining))
+
+
+def _delete_cached_link(redis_client: Redis, code: str) -> None:
+    """Best-effort eviction of a cached redirect key."""
+    try:
+        redis_client.delete(link_cache_key(code))
+    except RedisError as exc:
+        logger.warning("redis_cache_unavailable op=delete code=%s err=%s", code, exc)
+
+
+def _read_cached_link(redis_client: Redis, code: str) -> str | None:
+    """Read target_url from Redis cache, enforcing expires_at defense-in-depth."""
+    cache_key = link_cache_key(code)
+    try:
+        raw_payload = redis_client.get(cache_key)
+    except RedisError as exc:
+        logger.warning("redis_cache_unavailable op=get code=%s err=%s", code, exc)
+        return None
+
+    if raw_payload is None:
+        return None
+
+    try:
+        payload = json.loads(raw_payload)
+        target_url = payload["target_url"]
+        expires_raw = payload.get("expires_at")
+        if not isinstance(target_url, str):
+            raise TypeError("Cached target_url is not a string")
+        expires_at = (
+            _to_utc(datetime.fromisoformat(expires_raw)) if isinstance(expires_raw, str) else None
+        )
+    except (ValueError, KeyError, TypeError) as exc:
+        logger.warning("redis_cache_corrupt code=%s err=%s", code, exc)
+        _delete_cached_link(redis_client, code)
+        return None
+
+    if expires_at is not None and expires_at <= datetime.now(UTC):
+        _delete_cached_link(redis_client, code)
+        raise AppError(
+            status_code=410,
+            code="LINK_EXPIRED",
+            message=f"Short link '{code}' has expired.",
+        )
+
+    return target_url
+
+
+def _write_cached_link(
+    redis_client: Redis,
+    code: str,
+    target_url: str,
+    expires_at: datetime | None,
+    *,
+    default_ttl_seconds: int,
+) -> None:
+    """Best-effort write of redirect payload to Redis with expiration-safe TTL."""
+    ttl = compute_cache_ttl_seconds(
+        expires_at,
+        default_ttl_seconds=default_ttl_seconds,
+    )
+    if ttl is None:
+        return
+
+    payload = json.dumps(
+        {
+            "target_url": target_url,
+            "expires_at": (
+                _to_utc(expires_at).isoformat().replace("+00:00", "Z")
+                if expires_at is not None
+                else None
+            ),
+        }
+    )
+    try:
+        redis_client.set(link_cache_key(code), payload, ex=ttl)
+    except RedisError as exc:
+        logger.warning("redis_cache_unavailable op=set code=%s err=%s", code, exc)
+
+
+def resolve_link(
+    db: Session,
+    code: str,
+    *,
+    redis_client: Redis | None = None,
+    cache_ttl_seconds: int = 3600,
+) -> str:
+    """Resolve an active, non-expired short code via Redis cache-aside with Postgres fallback."""
+    if redis_client is not None:
+        cached_target = _read_cached_link(redis_client, code)
+        if cached_target is not None:
+            return cached_target
+
     link = db.execute(select(Link).where(Link.code == code)).scalar_one_or_none()
     if link is None:
         raise AppError(
@@ -169,10 +283,24 @@ def resolve_link(db: Session, code: str) -> str:
             code="LINK_NOT_FOUND",
             message=f"Short link '{code}' was not found.",
         )
-    if link.expires_at is not None and _to_utc(link.expires_at) <= datetime.now(UTC):
+
+    expires_at = _to_utc(link.expires_at) if link.expires_at is not None else None
+    if expires_at is not None and expires_at <= datetime.now(UTC):
+        if redis_client is not None:
+            _delete_cached_link(redis_client, code)
         raise AppError(
             status_code=410,
             code="LINK_EXPIRED",
             message=f"Short link '{code}' has expired.",
         )
+
+    if redis_client is not None:
+        _write_cached_link(
+            redis_client,
+            code,
+            link.target_url,
+            expires_at,
+            default_ttl_seconds=cache_ttl_seconds,
+        )
+
     return link.target_url

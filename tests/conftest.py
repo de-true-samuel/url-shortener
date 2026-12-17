@@ -7,11 +7,14 @@ from urllib.parse import urlsplit
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from redis import Redis
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from url_shortener.core.config import Settings
+from url_shortener.db.redis import create_redis_client
 from url_shortener.db.session import create_db_engine, create_session_factory
 from url_shortener.main import create_app
 
@@ -67,8 +70,26 @@ def db_session(clean_db: Engine) -> Generator[Session]:
 
 
 @pytest.fixture()
-def client(clean_db: Engine, test_settings: Settings) -> Generator[TestClient]:
-    """Provide a FastAPI TestClient wired to the isolated test database."""
+def clean_redis(test_settings: Settings) -> Generator[Redis]:
+    """Flush the isolated test Redis DB (/1) cleanly around each test."""
+    redis_path = urlsplit(test_settings.test_redis_url).path or "/0"
+    if redis_path == "/0":
+        raise RuntimeError(
+            "Refusing to run integration tests against Redis DB 0: "
+            f"{test_settings.test_redis_url!r}"
+        )
+    redis_client = create_redis_client(test_settings.test_redis_url)
+    try:
+        redis_client.flushdb()
+        yield redis_client
+        redis_client.flushdb()
+    finally:
+        redis_client.close()
+
+
+@pytest.fixture()
+def app_with_state(clean_db: Engine, clean_redis: Redis, test_settings: Settings) -> FastAPI:
+    """Create the FastAPI app configured for isolated test Postgres and Redis."""
     app_settings = test_settings.model_copy(
         update={
             "app_env": "test",
@@ -76,6 +97,11 @@ def client(clean_db: Engine, test_settings: Settings) -> Generator[TestClient]:
             "redis_url": test_settings.test_redis_url,
         }
     )
-    application = create_app(app_settings)
-    with TestClient(application) as test_client:
+    return create_app(app_settings)
+
+
+@pytest.fixture()
+def client(app_with_state: FastAPI) -> Generator[TestClient]:
+    """Provide a FastAPI TestClient wired to the isolated test DB and Redis."""
+    with TestClient(app_with_state) as test_client:
         yield test_client

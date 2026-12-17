@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-9: Redis Cache-Aside Redirects & Graceful Fallback
+
+- **Learned:** In `redis-py 8.2.1`, `Redis` is not subscriptable as `Redis[str]` under strict `mypy`, and keeping cache TTL calculation sub-second safe (`< 1s` returns `None` instead of `0`) avoids accidentally dropping active links or rejecting them as expired.
+- **Mistake / Surprise:** `caplog.text` came back empty on the Redis outage warning test because `alembic/env.py`'s `fileConfig(...)` defaulted to `disable_existing_loggers=True` and `configure_logging()` used `force=True`, silently disabling pre-imported module loggers and wiping root handlers.
+- **Next time:** Always keep `disable_existing_loggers=False` in Alembic `fileConfig` and avoid `force=True` when existing root handlers are attached so log assertions (`caplog`) stay reliable for `T-10` and `T-11`.
+
 ## 2026-12-17 — Task T-8: Link Expiration (`expires_at` & HTTP `410 Gone`)
 
 - **Learned:** Checking `expires_at.tzinfo is None or expires_at.utcoffset() is None` cleanly distinguishes timezone-naive ISO-8601 inputs (`422 INVALID_EXPIRATION`) from malformed date strings caught by Pydantic's `422 VALIDATION_ERROR` handler before the service executes.
