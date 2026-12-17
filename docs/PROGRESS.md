@@ -12,6 +12,10 @@
   - Created Architecture Decision Records `docs/decisions/ADR-001` through `ADR-008` (with explicit `Accepted` / `Open` status tracking).
   - Created target package folder structure (`src/url_shortener/{api/routes,core,db,schemas,services,static}`, `alembic/versions/`, `.github/workflows/`, `tests/{unit,integration}/`).
   - Created `.env.example`, hardened `.gitignore`, and initialized `README.md`.
+- **Task T-4 Complete (2026-12-17 — Sub-Phase `1.4`):**
+  - Added `db/base.py`, `db/models.py` (`ApiKey`, `Link` with `Identity(start=1_000_000)`, `TIMESTAMPTZ`, `ON DELETE SET NULL`), `db/session.py`, and lazy `lifespan` engine wiring in `main.py`.
+  - Initialized Alembic (`alembic.ini`, `alembic/env.py`, `alembic/versions/0001_initial_schema.py`), copied Alembic files into `Dockerfile`, and wired `alembic upgrade head` into `docker-compose.yml` and `.github/workflows/ci.yml`.
+  - Added isolated `TEST_DATABASE_URL` session migration & `TRUNCATE ... RESTART IDENTITY` fixtures in `tests/conftest.py` plus `tests/integration/test_db_schema.py`; verified `upgrade` → `downgrade` → `upgrade` and `17 passed`.
 - **Task T-3 Complete (2026-12-17 — Sub-Phase `1.3`):**
   - Created `.github/workflows/ci.yml` (`push` to `main` + `pull_request`), provisioning `postgres:16-alpine` (`url_shortener_test`) and `redis:7-alpine`, running `uv sync --frozen`, `ruff check`, `ruff format --check`, `mypy src tests`, and `pytest -v`.
   - Validated YAML syntax and local quality gate (`T-4` will wire `alembic upgrade head` into `ci.yml`, and Phase 1 push will verify the live GitHub Actions run).
@@ -33,7 +37,7 @@
 
 ## In Progress
 
-- Phase 1 in progress — Sub-Phases `1.1` (`T-1`), `1.2` (`T-2`), & `1.3` (`T-3`) done; starting **Sub-Phase `1.4` (`T-4`: DB Models & Initial Alembic Migration)**.
+- Phase 1 in progress — Sub-Phases `1.1` (`T-1`) through `1.4` (`T-4`) done; starting **Sub-Phase `1.5` (`T-5`: Walking Skeleton Create & Redirect)**.
 
 ## Decisions Made
 
@@ -55,8 +59,7 @@
 
 ## Next Steps
 
-1. **Execute `T-4` (Sub-Phase `1.4`):** Add SQLAlchemy `ApiKey` & `Link` models, initial Alembic migration (`START WITH 1000000`), wire `alembic upgrade head` into `docker-compose.yml` & `.github/workflows/ci.yml`, and test against real Postgres.
-2. **Execute `T-5` (Sub-Phase `1.5`):** Walking skeleton create (`POST /api/links`) and redirect (`GET /{code}`) end-to-end, then push Phase 1 to `origin/main` and confirm green GitHub Actions CI.
+1. **Execute `T-5` (Sub-Phase `1.5`):** Implement Base62 short-code generator (`services/short_code.py`), `schemas/link.py`, `services/links.py`, `POST /api/links`, and `GET /{code}` (mounted LAST), verify TDD + manual `curl.exe` + Docker Compose, then push Phase 1 to `origin/main` and confirm green GitHub Actions CI.
 
 ## Gotchas for Next Session
 

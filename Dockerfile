@@ -12,8 +12,10 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-install-project --no-dev
 
-# Copy application source and install the project package
+# Copy application source, migrations, and install the project package
 COPY src ./src
+COPY alembic.ini ./alembic.ini
+COPY alembic ./alembic
 RUN uv sync --frozen --no-dev
 
 

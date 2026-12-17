@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-4: Database Models, Session & Initial Alembic Migration
+
+- **Learned:** Defining `Identity(always=False, start=1_000_000)` directly on `links.id` ensures `TRUNCATE ... RESTART IDENTITY` resets the sequence back to `1_000_000` (not `1`) across isolated test runs.
+- **Mistake / Surprise:** `alembic 1.20` emits a deprecation warning unless `path_separator = os` is set alongside `prepend_sys_path = .` in `alembic.ini`; also remember to `COPY` `alembic.ini` and `alembic/` into `Dockerfile` whenever adding migrations.
+- **Next time:** Always verify `alembic upgrade -> downgrade -> upgrade` and test DB isolation (`*_test`) before starting endpoint tasks.
+
 ## 2026-12-17 — Task T-3: GitHub Actions CI Pipeline
 
 - **Learned:** In GitHub Actions `services:`, `POSTGRES_DB: url_shortener_test` ensures both `DATABASE_URL` and `TEST_DATABASE_URL` hit the exact isolated test schema cleanly without needing a custom init SQL bind-mount in CI.
