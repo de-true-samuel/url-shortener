@@ -1,12 +1,29 @@
-"""URL validation, SSRF/private-IP blocking, and redirect-loop checks (T-6, FR-2, NFR-2)."""
+"""URL validation, SSRF/loop checks, and API-key cryptographic helpers (T-6, T-11)."""
 
+import hashlib
+import hmac
 import ipaddress
+import secrets
 from urllib.parse import SplitResult, urlsplit
 
 from url_shortener.core.errors import AppError
 
+API_KEY_PREFIX = "sk_"
 _ALLOWED_SCHEMES = frozenset({"http", "https"})
 _DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+def generate_api_key() -> str:
+    """Generate a high-entropy (256-bit) API key prefixed with sk_."""
+    return f"{API_KEY_PREFIX}{secrets.token_urlsafe(32)}"
+
+
+def hash_api_key(raw_key: str, *, pepper: str = "") -> str:
+    """Hash a raw API key into a 64-char hex digest via HMAC-SHA256 or SHA-256."""
+    encoded_key = raw_key.encode("utf-8")
+    if pepper:
+        return hmac.new(pepper.encode("utf-8"), encoded_key, hashlib.sha256).hexdigest()
+    return hashlib.sha256(encoded_key).hexdigest()
 
 
 def _has_forbidden_chars(url: str) -> bool:

@@ -6,6 +6,11 @@
 
 ## Done
 
+- **Phase 4 (`T-11` Complete — Sub-Phase `4.1`):**
+  - **Task T-11 Complete (Sub-Phase `4.1`):**
+    - Added `generate_api_key()` (`sk_` + 256-bit `secrets.token_urlsafe(32)`) and `hash_api_key()` (`HMAC-SHA256` with `API_KEY_PEPPER` or `SHA-256`) in `core/security.py`.
+    - Implemented `services/auth.py` (`create_api_key`, `revoke_api_key` with ambiguity guard, `authenticate_api_key` using `hmac.compare_digest`), operator CLI `cli.py` (`create-key`, `revoke-key`), auth-before-rate-limit dependencies in `api/dependencies.py` (`APIKeyHeader` + raw header presence check so `X-API-Key: ""` returns `401` instead of downgrading), and `api_key_id` persistence in `api/routes/links.py`.
+    - Added `tests/unit/test_api_key_security.py` and `tests/integration/test_auth.py` (164 tests passing; zero plaintext secrets in DB or logs).
 - **Phase 3 / Milestone 3 Complete (2026-12-17 — `T-9`, `T-10`, Sub-Phase `3.3` Audit):**
   - **Sub-Phase `3.3` Audit Fixes:**
     - Preserved `X-RateLimit-*` headers on downstream `AppError` / validation errors via `request.state.rate_limit_headers` merged in `core/errors.py`.
@@ -64,7 +69,7 @@
 
 ## In Progress
 
-- Phase 3 complete (`T-9`, `T-10`, and `Sub-Phase 3.3` Milestone 3 audit merged); ready to start **Phase 4 (`Sub-Phase 4.1`: `T-11` Hashed API-Key Auth, Key-Tier Rate Limit & Operator CLI)**.
+- Phase 4 in progress — Sub-Phase `4.1` (`T-11`) complete; next is **Sub-Phase `4.2` (`T-12`: `GET`/`DELETE /api/links/{code}` + Ownership & Cache Eviction)**.
 
 ## Decisions Made
 
@@ -87,7 +92,7 @@
 
 ## Next Steps
 
-1. **Start Phase 4 (`T-11`..`T-13`):** Implement hashed `X-API-Key` authentication & operator CLI (`T-11`, Sub-Phase `4.1`), owner-scoped `GET`/`DELETE /api/links/{code}` + cache eviction (`T-12`, Sub-Phase `4.2`), and the plain HTML/JS frontend (`T-13`, Sub-Phase `4.3`).
+1. **Finish Phase 4 (`T-12` & `T-13`):** Implement owner-scoped `GET`/`DELETE /api/links/{code}` + cache eviction (`T-12`, Sub-Phase `4.2`) and the plain HTML/JS web UI (`T-13`, Sub-Phase `4.3`), then commit & push Phase 4 to `origin/main`.
 2. **Execute Phase 5 (`T-14`) & Phase 6 (`T-15`..`T-17`):** Deep `/health` probes + OpenAPI polish (`T-14`) before Phase 6 (`Q2` hosting decision & deployment).
 
 ## Gotchas for Next Session
