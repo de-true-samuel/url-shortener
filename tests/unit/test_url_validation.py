@@ -16,6 +16,7 @@ TEST_BASE_URL = "https://sho.rt"
         ("  https://example.com/trimmed  ", "https://example.com/trimmed"),
         ("https://example.com:8443/port", "https://example.com:8443/port"),
         ("https://93.184.216.34/public", "https://93.184.216.34/public"),
+        ("https://example.com/" + "a" * 2028, "https://example.com/" + "a" * 2028),
     ],
 )
 def test_validate_target_url_accepts_valid_urls(raw_url: str, expected_url: str) -> None:
@@ -28,10 +29,12 @@ def test_validate_target_url_accepts_valid_urls(raw_url: str, expected_url: str)
     [
         ("", "VALIDATION_ERROR"),
         ("   ", "VALIDATION_ERROR"),
+        ("https://example.com/" + "a" * 2029, "URL_TOO_LONG"),
         ("https://example.com/" + "a" * 2040, "URL_TOO_LONG"),
         ("https://example.com/has space", "INVALID_URL"),
         ("https://example.com/bad\nline", "INVALID_URL"),
         ("https://example.com/bad\ttab", "INVALID_URL"),
+        ("https://example.com/bad\x00null", "INVALID_URL"),
         ("https://example.com/café", "INVALID_URL"),
         ("not-a-url", "INVALID_URL"),
         ("https://user:pass@example.com/", "INVALID_URL"),
@@ -55,6 +58,8 @@ def test_validate_target_url_accepts_valid_urls(raw_url: str, expected_url: str)
         ("http://172.16.0.1/internal", "FORBIDDEN_TARGET_HOST"),
         ("http://169.254.169.254/latest/meta-data/", "FORBIDDEN_TARGET_HOST"),
         ("http://192.168.1.1/", "FORBIDDEN_TARGET_HOST"),
+        ("http://224.0.0.1/", "FORBIDDEN_TARGET_HOST"),
+        ("http://[fe80::1]/", "FORBIDDEN_TARGET_HOST"),
         ("http://0.0.0.0/", "FORBIDDEN_TARGET_HOST"),
     ],
 )

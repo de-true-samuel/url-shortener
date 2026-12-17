@@ -160,3 +160,28 @@ def test_redirect_falls_back_to_postgres_and_logs_warning_when_redis_down(
     assert resp.status_code == 302
     assert resp.headers["location"] == "https://example.com/fallback-ok"
     assert "redis_cache_unavailable" in caplog.text
+
+
+def test_corrupt_cached_payload_evicts_and_falls_back_to_postgres(
+    client: TestClient,
+    clean_redis: Redis,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """T-9 / FR-5: Corrupt cache entry logs warning, evicts bad key, and serves from Postgres."""
+    create_resp = client.post(
+        "/api/links",
+        json={"target_url": "https://example.com/recovered"},
+    )
+    assert create_resp.status_code == 201
+    code = create_resp.json()["code"]
+
+    clean_redis.set(f"link:{code}", "{not-valid-json", ex=60)
+    with caplog.at_level(logging.WARNING):
+        resp = client.get(f"/{code}", follow_redirects=False)
+
+    assert resp.status_code == 302
+    assert resp.headers["location"] == "https://example.com/recovered"
+    assert "redis_cache_corrupt" in caplog.text
+    cached = clean_redis.get(f"link:{code}")
+    assert cached is not None
+    assert json.loads(cached)["target_url"] == "https://example.com/recovered"

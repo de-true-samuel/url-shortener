@@ -45,21 +45,35 @@ def _error_json_response(
     return JSONResponse(status_code=status_code, content=payload, headers=headers)
 
 
+def _merge_rate_limit_headers(
+    request: Request, explicit_headers: dict[str, str] | None = None
+) -> dict[str, str] | None:
+    state_headers = getattr(request.state, "rate_limit_headers", None)
+    if not state_headers and not explicit_headers:
+        return None
+    merged: dict[str, str] = {}
+    if isinstance(state_headers, dict):
+        merged.update({str(k): str(v) for k, v in state_headers.items()})
+    if explicit_headers:
+        merged.update(explicit_headers)
+    return merged or None
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     """Attach global exception handlers producing the standard JSON error envelope."""
 
     @app.exception_handler(AppError)
-    def handle_app_error(_request: Request, exc: AppError) -> JSONResponse:
+    def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
         return _error_json_response(
             status_code=exc.status_code,
             code=exc.code,
             message=exc.message,
             details=exc.details,
-            headers=exc.headers,
+            headers=_merge_rate_limit_headers(request, exc.headers),
         )
 
     @app.exception_handler(RequestValidationError)
-    def handle_validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
+    def handle_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
         serializable_errors = [
             {
                 "loc": list(err.get("loc", ())),
@@ -73,16 +87,18 @@ def register_exception_handlers(app: FastAPI) -> None:
             code="VALIDATION_ERROR",
             message="Request validation failed.",
             details=serializable_errors,
+            headers=_merge_rate_limit_headers(request),
         )
 
     @app.exception_handler(StarletteHTTPException)
-    def handle_http_exception(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    def handle_http_exception(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        explicit = dict(exc.headers) if exc.headers else None
         return _error_json_response(
             status_code=exc.status_code,
             code=f"HTTP_{exc.status_code}",
             message=str(exc.detail),
             details=None,
-            headers=dict(exc.headers) if exc.headers else None,
+            headers=_merge_rate_limit_headers(request, explicit),
         )
 
     @app.exception_handler(Exception)

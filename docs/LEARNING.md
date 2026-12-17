@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-10: Atomic Redis Sliding-Window Rate Limiter
+
+- **Learned:** Putting `ZREMRANGEBYSCORE`, `ZCARD`, `ZRANGE WITHSCORES`, and conditional `ZADD` + `PEXPIRE` inside one Redis Lua script guarantees exact quota enforcement under concurrent bursts while ensuring rejected `429` requests never pollute the sorted set.
+- **Mistake / Surprise:** Adding global IP rate limiting (`10/min`) caused `test_url_validation_api.py` (whose custom fixture omitted `clean_redis`) and the 16-thread `T-5` DB concurrency test to hit `429` until given clean per-test Redis isolation / sufficient burst quota.
+- **Next time:** Ensure every integration client fixture resets Redis `/1` alongside Postgres `TRUNCATE`, and keep client IP vs API-key dependencies decoupled so `T-11` plugs cleanly before quota enforcement.
+
 ## 2026-12-17 — Task T-9: Redis Cache-Aside Redirects & Graceful Fallback
 
 - **Learned:** In `redis-py 8.2.1`, `Redis` is not subscriptable as `Redis[str]` under strict `mypy`, and keeping cache TTL calculation sub-second safe (`< 1s` returns `None` instead of `0`) avoids accidentally dropping active links or rejecting them as expired.
