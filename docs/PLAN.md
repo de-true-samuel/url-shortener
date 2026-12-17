@@ -43,7 +43,7 @@ If time runs short, skip tasks strictly in this order:
 
 ### Milestone 3: Redis Caching & Rate Limiting
 - [x] **T-9:** Redis cache-aside for `GET /{code}` with TTL capping and Postgres fallback (`FR-5`, `NFR-1`, `NFR-4`)
-- [ ] **T-10:** Redis sliding-window rate limiting (per API key & per IP) with `429` + headers (`FR-8`)
+- [x] **T-10:** Redis sliding-window rate limiting (per API key & per IP) with `429` + headers (`FR-8`)
 
 ### Milestone 4: API-Key Auth, Link Management & Web UI
 - [ ] **T-11:** Hashed API-key auth middleware (`X-API-Key`) and operator CLI (`create-key`, `revoke-key`) (`FR-7`, `NFR-3`)
@@ -333,21 +333,21 @@ Update this table at the end of every task. Run the Requirements Audit prompt (`
 
 | Requirement | Description | Task(s) | Code Location(s) | Test Location(s) | Status |
 | --- | --- | --- | --- | --- | --- |
-| **FR-1** | Create short link (auto-generated Base62) | T-5 | `services/links.py`, `services/short_code.py`, `api/routes/links.py` | `tests/unit/test_short_code.py`, `tests/integration/test_links_core.py` | ✅ Done |
+| **FR-1** | Create short link (auto-generated Base62) | T-5, T-11 | `schemas/link.py`, `services/links.py`, `services/short_code.py`, `api/routes/links.py` | `tests/unit/test_short_code.py`, `tests/integration/test_links_core.py`, `tests/integration/test_auth.py` | 🔧 Partial (`T-5` anonymous path done; authenticated `api_key_id` AC-1.2 pending `T-11`) |
 | **FR-2** | Strict URL validation & abuse/SSRF/loop prevention | T-6 | `core/security.py`, `services/links.py` | `tests/unit/test_url_validation.py`, `tests/integration/test_url_validation_api.py` | ✅ Done |
-| **FR-3** | Custom aliases & reserved words *(Cut #3)* | T-7 | `services/short_code.py`, `services/links.py`, `schemas/link.py` | `tests/unit/test_short_code.py`, `tests/integration/test_custom_aliases.py` | ✅ Done |
-| **FR-4** | Link expiration (`expires_at`, `410 Gone`) *(Cut #2)* | T-8, T-9 | `schemas/link.py`, `services/links.py`, `api/routes/redirect.py` | `tests/integration/test_expiration.py`, `tests/integration/test_redirect_cache.py` | ✅ Done |
-| **FR-5** | Redirect `GET /{code}` (`302`, cache-aside, fallback) | T-5, T-9 | `api/routes/redirect.py`, `services/links.py`, `db/redis.py` | `tests/integration/test_links_core.py`, `tests/integration/test_redirect_cache.py` | ✅ Done |
+| **FR-3** | Custom aliases & reserved words *(Cut #3)* | T-7 | `schemas/link.py`, `services/short_code.py`, `services/links.py`, `api/routes/links.py` | `tests/unit/test_short_code.py`, `tests/integration/test_custom_aliases.py` | ✅ Done |
+| **FR-4** | Link expiration (`expires_at`, `410 Gone`) *(Cut #2)* | T-8, T-9 | `schemas/link.py`, `services/links.py`, `api/routes/links.py`, `api/routes/redirect.py` | `tests/unit/test_cache_ttl.py`, `tests/integration/test_expiration.py`, `tests/integration/test_redirect_cache.py` | ✅ Done |
+| **FR-5** | Redirect `GET /{code}` (`302`, cache-aside, fallback) | T-5, T-9 | `api/routes/redirect.py`, `services/links.py`, `db/redis.py` | `tests/unit/test_cache_ttl.py`, `tests/integration/test_links_core.py`, `tests/integration/test_redirect_cache.py` | ✅ Done |
 | **FR-6** | `GET` & `DELETE /api/links/{code}` + ownership + eviction *(Cut #4)* | T-12 | `api/routes/links.py`, `services/links.py` | `tests/integration/test_link_management.py` | ⬜ Pending |
 | **FR-7** | Hashed `X-API-Key` auth + operator CLI | T-11 | `core/security.py`, `services/auth.py`, `api/dependencies.py`, `cli.py` | `tests/unit/test_api_key_security.py`, `tests/integration/test_auth.py` | ⬜ Pending |
-| **FR-8** | Redis sliding-window rate limiting (`429` + headers) | T-10, T-11, T-12 | `services/rate_limit.py`, `api/dependencies.py` | `tests/unit/test_client_ip.py`, `tests/integration/test_rate_limit.py`, `tests/integration/test_auth.py`, `tests/integration/test_link_management.py` | ⬜ Pending |
+| **FR-8** | Redis sliding-window rate limiting (`429` + headers) | T-10, T-11, T-12 | `services/rate_limit.py`, `api/dependencies.py`, `api/routes/links.py`, `core/errors.py` | `tests/unit/test_client_ip.py`, `tests/integration/test_rate_limit.py`, `tests/integration/test_auth.py`, `tests/integration/test_link_management.py` | 🔧 Partial (`T-10` anonymous IP sliding window + `429`/error headers + fail-open done; API-key tier in `T-11`, GET/DELETE in `T-12`) |
 | **FR-9** | Plain HTML + vanilla JS web page (`GET /`) | T-13 | `static/index.html`, `api/routes/web.py` | `tests/integration/test_web_ui.py` (+ manual browser check) | ⬜ Pending |
 | **FR-10** | Health check (`GET /health`) & OpenAPI (`/docs`) | T-1, T-14 | `api/routes/health.py`, `main.py` | `tests/integration/test_health.py` | 🔧 Partial (stub `/health` exists) |
 | **NFR-1** | Cached redirect `< 10ms` app-side; cache miss repopulates | T-9, T-14 | `services/links.py`, `db/redis.py` | `tests/integration/test_redirect_cache.py` | 🔧 Partial (`T-9` cache-aside & zero-SQL hit verified; benchmark in `T-14`) |
 | **NFR-2** | URL security (scheme, length, private IP, loop) | T-6 | `core/security.py` | `tests/unit/test_url_validation.py`, `tests/integration/test_url_validation_api.py` | ✅ Done |
 | **NFR-3** | Secrets hygiene (hashed keys, no plain-text logs, `.env.example`) | T-1, T-11 | `core/config.py`, `core/security.py`, `core/logging.py`, `.env.example` | `tests/unit/test_config.py`, `tests/unit/test_api_key_security.py`, `tests/integration/test_auth.py` | 🔧 Partial (`T-1` config/logging/pre-commit done) |
 | **NFR-4** | Redis outage resilience (fallback to Postgres) | T-9, T-14 | `services/links.py`, `db/redis.py`, `api/routes/health.py` | `tests/integration/test_redirect_cache.py`, `tests/integration/test_health.py` | 🔧 Partial (`T-9` redirect fallback verified; deep `/health` probe in `T-14`) |
-| **NFR-5** | Data integrity (DB unique index, UTC, cache invalidation/TTL) | T-4, T-7, T-8, T-9, T-12 | `db/models.py`, `alembic/`, `services/links.py` | `tests/integration/test_db_schema.py`, `tests/integration/test_link_management.py` | 🔧 Partial (`T-4`, `T-7`, `T-8`, `T-9` schema/UTC/uniqueness/cache TTL verified; `DELETE` eviction in `T-12`) |
+| **NFR-5** | Data integrity (DB unique index, UTC, cache invalidation/TTL) | T-4, T-7, T-8, T-9, T-12 | `db/models.py`, `alembic/`, `services/links.py` | `tests/unit/test_cache_ttl.py`, `tests/integration/test_db_schema.py`, `tests/integration/test_custom_aliases.py`, `tests/integration/test_expiration.py`, `tests/integration/test_redirect_cache.py`, `tests/integration/test_link_management.py` | 🔧 Partial (`T-4`, `T-7`, `T-8`, `T-9` schema/UTC/uniqueness/cache TTL verified; `DELETE` eviction in `T-12`) |
 | **NFR-6** | Maintainability (type hints, `ruff`, `mypy`, Alembic) | T-1, T-3, T-4 | `pyproject.toml`, `alembic/`, `.github/workflows/ci.yml` | `ruff`, `mypy`, `alembic`, CI workflow | ✅ Done (`ruff`, `mypy`, `alembic` wired) |
 | **NFR-7** | Single-command `docker compose up` + live deployment | T-2, T-15 | `Dockerfile`, `docker-compose.yml` | Manual smoke test (`T-2` verified) & deployment verification | 🔧 Partial (`T-2` Compose verified) |
 | **NFR-8** | GitHub Actions CI on every push/PR | T-3 | `.github/workflows/ci.yml` | GitHub Actions run (`49945271509` green) | ✅ Done |

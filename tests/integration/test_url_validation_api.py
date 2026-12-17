@@ -13,7 +13,9 @@ from url_shortener.main import create_app
 
 
 @pytest.fixture()
-def custom_base_client(clean_db: Engine, test_settings: Settings) -> Generator[TestClient]:
+def custom_base_client(
+    clean_db: Engine, clean_redis: object, test_settings: Settings
+) -> Generator[TestClient]:
     """TestClient configured with BASE_URL=https://sho.rt for distinct loop vs localhost tests."""
     app_settings = test_settings.model_copy(
         update={

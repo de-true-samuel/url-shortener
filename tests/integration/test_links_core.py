@@ -78,7 +78,7 @@ def test_redirect_route_does_not_shadow_core_endpoints(client: TestClient) -> No
 
 
 def test_concurrent_link_creation_produces_unique_codes(
-    clean_db: object, test_settings: Settings
+    clean_db: object, clean_redis: object, test_settings: Settings
 ) -> None:
     """T-5 / FR-1 AC-1.4: Concurrent POST /api/links calls produce zero colliding codes."""
     app_settings = test_settings.model_copy(
@@ -86,6 +86,7 @@ def test_concurrent_link_creation_produces_unique_codes(
             "app_env": "test",
             "database_url": test_settings.test_database_url,
             "redis_url": test_settings.test_redis_url,
+            "rate_limit_anon_per_window": 100,
         }
     )
     application = create_app(app_settings)

@@ -6,7 +6,15 @@
 
 ## Done
 
-- **Phase 3 (`T-9` Complete — Sub-Phase `3.1`):**
+- **Phase 3 / Milestone 3 Complete (2026-12-17 — `T-9`, `T-10`, Sub-Phase `3.3` Audit):**
+  - **Sub-Phase `3.3` Audit Fixes:**
+    - Preserved `X-RateLimit-*` headers on downstream `AppError` / validation errors via `request.state.rate_limit_headers` merged in `core/errors.py`.
+    - Added audit-gap tests covering `422` rate-limit header retention, `redis_client=None` fail-open (`test_rate_limit.py`), corrupt cache payload eviction (`test_redirect_cache.py`), and URL boundary/IPv6-link-local/multicast checks (`test_url_validation.py`).
+    - Reconciled `docs/PLAN.md` Traceability Matrix (`FR-1` Partial until `T-11` `api_key_id`, `FR-3`/`FR-4`/`FR-5`/`FR-8`/`NFR-5` exact file lists) and `docs/IMPLEMENTATION_GUIDE.md` stale anchors/typos.
+  - **Task T-10 Complete (Sub-Phase `3.2`):**
+    - Created `services/rate_limit.py` implementing atomic Redis Lua ZSET sliding-window rate limiting (`ZREMRANGEBYSCORE`, `ZCARD`, `ZRANGE`, conditional `ZADD` + `PEXPIRE`), returning `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, raising `AppError(429, "RATE_LIMIT_EXCEEDED")` with `Retry-After` (`ceil`, min `1`) without inserting an extra ZSET entry, and failing open with `redis_rate_limit_unavailable` warning on `RedisError`.
+    - Added proxy-safe `extract_client_ip()` (`TRUST_PROXY_HEADERS` / rightmost `TRUSTED_PROXY_HOPS` with anti-spoofing fallback) and `enforce_create_link_rate_limit()` in `api/dependencies.py`, attached to `POST /api/links`.
+    - Added `tests/unit/test_client_ip.py` and `tests/integration/test_rate_limit.py` (153 tests passing, including concurrent atomic burst and outage fail-open); also added `clean_redis` isolation to `tests/integration/test_url_validation_api.py` and `clean_redis` + `rate_limit_anon_per_window=100` to `T-5`'s 16-thread concurrency test in `tests/integration/test_links_core.py`.
   - **Task T-9 Complete (Sub-Phase `3.1`):**
     - Created `db/redis.py` (`create_redis_client` with `redis://`/`rediss://` TLS and `0.5s` timeouts without startup `ping()`, `get_redis`, `ping_redis`), shared `api/dependencies.py` (`get_app_settings`), and wired `redis_client` lifecycle in `main.py` `lifespan`.
     - Implemented Redis cache-aside (`link:{code}` JSON payload, `compute_cache_ttl_seconds()` sub-second-safe TTL capping, defense-in-depth `expires_at` eviction on hit, and explicit `redis_cache_unavailable` warning + Postgres fallback on `RedisError`) in `services/links.py` & `api/routes/redirect.py`.
@@ -56,7 +64,7 @@
 
 ## In Progress
 
-- Phase 3 in progress — Sub-Phase `3.1` (`T-9`) complete; next is **Sub-Phase `3.2` (`T-10`: Atomic Redis Sliding-Window Rate Limiter)** followed by **Sub-Phase `3.3` (Mid-Build Traceability Audit)**.
+- Phase 3 complete (`T-9`, `T-10`, and `Sub-Phase 3.3` Milestone 3 audit merged); ready to start **Phase 4 (`Sub-Phase 4.1`: `T-11` Hashed API-Key Auth, Key-Tier Rate Limit & Operator CLI)**.
 
 ## Decisions Made
 
@@ -79,8 +87,8 @@
 
 ## Next Steps
 
-1. **Execute `T-10` & Sub-Phase `3.3` (Phase 3):** Implement Redis ZSET sliding-window rate limiting (`T-10`, Sub-Phase `3.2`) and run the Milestone 3 mid-build traceability audit (`Sub-Phase 3.3`), then commit & push Phase 3 to `origin/main`.
-2. **Execute Phases 4–5 (`T-11`..`T-14`):** Implement API-key auth, link management, web UI, and deep `/health` & audit before Phase 6 (`Q2` hosting decision & deployment).
+1. **Start Phase 4 (`T-11`..`T-13`):** Implement hashed `X-API-Key` authentication & operator CLI (`T-11`, Sub-Phase `4.1`), owner-scoped `GET`/`DELETE /api/links/{code}` + cache eviction (`T-12`, Sub-Phase `4.2`), and the plain HTML/JS frontend (`T-13`, Sub-Phase `4.3`).
+2. **Execute Phase 5 (`T-14`) & Phase 6 (`T-15`..`T-17`):** Deep `/health` probes + OpenAPI polish (`T-14`) before Phase 6 (`Q2` hosting decision & deployment).
 
 ## Gotchas for Next Session
 

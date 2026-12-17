@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from url_shortener.api.dependencies import get_app_settings
+from url_shortener.api.dependencies import enforce_create_link_rate_limit, get_app_settings
 from url_shortener.core.config import Settings
 from url_shortener.db.session import get_db
 from url_shortener.schemas.link import CreateLinkRequest, LinkResponse
@@ -14,7 +14,12 @@ from url_shortener.services.links import create_link
 router = APIRouter(prefix="/api/links", tags=["Links"])
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, response_model=LinkResponse)
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    response_model=LinkResponse,
+    dependencies=[Depends(enforce_create_link_rate_limit)],
+)
 def create_short_link(
     payload: CreateLinkRequest,
     db: Annotated[Session, Depends(get_db)],
