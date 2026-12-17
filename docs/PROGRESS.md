@@ -12,6 +12,10 @@
   - Created Architecture Decision Records `docs/decisions/ADR-001` through `ADR-008` (with explicit `Accepted` / `Open` status tracking).
   - Created target package folder structure (`src/url_shortener/{api/routes,core,db,schemas,services,static}`, `alembic/versions/`, `.github/workflows/`, `tests/{unit,integration}/`).
   - Created `.env.example`, hardened `.gitignore`, and initialized `README.md`.
+- **Phase 1 / Milestone 1 Complete (2026-12-17 — `T-1`..`T-5`):**
+  - **Task T-5 Complete (Sub-Phase `1.5`):**
+    - Implemented `services/short_code.py` (ordered Base62 encode/decode, `RESERVED_WORDS`), `schemas/link.py` (`CreateLinkRequest` with `extra="forbid"`, `LinkResponse`), `services/links.py` (atomic `nextval` + 5-attempt savepoint loop, `resolve_link`), `api/routes/links.py` (`POST /api/links`), `api/routes/redirect.py` (`GET /{code}` mounted LAST in `main.py`).
+    - Added `tests/unit/test_short_code.py` and `tests/integration/test_links_core.py` (38 tests passing, including 16-thread concurrent creation), plus live `curl.exe` smoke test against Docker Compose (`201` `"4c92"`, `302` + `Cache-Control: no-store`, `404 LINK_NOT_FOUND`).
 - **Task T-4 Complete (2026-12-17 — Sub-Phase `1.4`):**
   - Added `db/base.py`, `db/models.py` (`ApiKey`, `Link` with `Identity(start=1_000_000)`, `TIMESTAMPTZ`, `ON DELETE SET NULL`), `db/session.py`, and lazy `lifespan` engine wiring in `main.py`.
   - Initialized Alembic (`alembic.ini`, `alembic/env.py`, `alembic/versions/0001_initial_schema.py`), copied Alembic files into `Dockerfile`, and wired `alembic upgrade head` into `docker-compose.yml` and `.github/workflows/ci.yml`.
@@ -37,7 +41,7 @@
 
 ## In Progress
 
-- Phase 1 in progress — Sub-Phases `1.1` (`T-1`) through `1.4` (`T-4`) done; starting **Sub-Phase `1.5` (`T-5`: Walking Skeleton Create & Redirect)**.
+- Phase 1 / Milestone 1 (`T-1`..`T-5`) complete — ready to begin **Phase 2 (`T-6`, Sub-Phase `2.1`: Strict URL Validation, SSRF/Private-IP Blocking & Loop Prevention)**.
 
 ## Decisions Made
 
@@ -59,7 +63,9 @@
 
 ## Next Steps
 
-1. **Execute `T-5` (Sub-Phase `1.5`):** Implement Base62 short-code generator (`services/short_code.py`), `schemas/link.py`, `services/links.py`, `POST /api/links`, and `GET /{code}` (mounted LAST), verify TDD + manual `curl.exe` + Docker Compose, then push Phase 1 to `origin/main` and confirm green GitHub Actions CI.
+1. **Execute `T-6` (Phase 2, Sub-Phase `2.1`):** Implement exact 9-step URL validation (`core/security.py`), SSRF/private-IP blocking, and self-redirect loop prevention (`FR-2`, `NFR-2`).
+2. **Execute Early Hosting Spike (Sub-Phase `2.2`):** Evaluate Render vs Railway vs Fly.io (+ Neon/Upstash) and resolve `Q2` / `ADR-008` before Phase 3.
+3. **Execute `T-7` & `T-8` (Sub-Phases `2.3` & `2.4`):** Custom aliases (`FR-3`) and UTC link expiration (`FR-4`).
 
 ## Gotchas for Next Session
 

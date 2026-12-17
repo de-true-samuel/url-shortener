@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for isolated PostgreSQL integration tests (T-4)."""
+"""Shared pytest fixtures for isolated PostgreSQL integration tests (T-4, T-5)."""
 
 from collections.abc import Generator
 from pathlib import Path
@@ -7,11 +7,13 @@ from urllib.parse import urlsplit
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from url_shortener.core.config import Settings
 from url_shortener.db.session import create_db_engine, create_session_factory
+from url_shortener.main import create_app
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -62,3 +64,18 @@ def db_session(clean_db: Engine) -> Generator[Session]:
         yield session
     finally:
         session.close()
+
+
+@pytest.fixture()
+def client(clean_db: Engine, test_settings: Settings) -> Generator[TestClient]:
+    """Provide a FastAPI TestClient wired to the isolated test database."""
+    app_settings = test_settings.model_copy(
+        update={
+            "app_env": "test",
+            "database_url": test_settings.test_database_url,
+            "redis_url": test_settings.test_redis_url,
+        }
+    )
+    application = create_app(app_settings)
+    with TestClient(application) as test_client:
+        yield test_client
