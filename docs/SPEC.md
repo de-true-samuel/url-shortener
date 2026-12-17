@@ -2,7 +2,7 @@
 
 > **Single source of truth for WHAT the system does.**
 > Every requirement has a stable ID (`FR-*`, `NFR-*`) referenced in [PLAN.md](PLAN.md), tests, and commits.
-> Any requirement marked **(Default — Confirm)** reflects an unconfirmed default from [BRIEF.md](BRIEF.md) and is tracked in [§8 Open Questions](#8-open-questions). Agents must **not** silently guess around open questions—stop and confirm with the owner.
+> Any requirement marked **(Default — Confirm)** reflects an unconfirmed default from [BRIEF.md](BRIEF.md) and is tracked in [§8 Open Questions](#8-open-questions-owner-must-confirm-before-relevant-tasks). Agents must **not** silently guess around open questions—stop and confirm with the owner.
 
 ## 1. Purpose
 
@@ -208,7 +208,7 @@ A client may optionally supply `expires_at` (ISO-8601 UTC/timezone-aware timesta
 
 ---
 
-### FR-5: Redirect Resolution (`GET /{code}`) *(Default — Confirm `302` in Q9 and cache-aside in Q10)*
+### FR-5: Redirect Resolution (`GET /{code}`) *(Accepted: `302` per `ADR-003`, cache-aside per `ADR-004`)*
 
 Visiting a short link resolves the target URL using case-sensitive `code` matching via Redis cache-aside with PostgreSQL fallback and returns an HTTP `302 Found` redirect.
 
@@ -291,7 +291,7 @@ API access is authenticated via the `X-API-Key` request header, with keys stored
 
 ---
 
-### FR-8: Rate Limiting *(Default — Confirm fail-open in Q7)*
+### FR-8: Rate Limiting *(Accepted: fail-open per `ADR-005`)*
 
 Write and management endpoints (`POST /api/links`, `GET /api/links/{code}`, `DELETE /api/links/{code}`) are rate-limited in Redis using a sliding window (default) keyed by API key when authenticated, or client IP when anonymous.
 
@@ -407,16 +407,16 @@ Two relational tables in PostgreSQL (full SQL types, constraints, and indexes ar
 
 | ID | Question | Current Default / Proposed | Blocked Tasks | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| **Q1** | **Python version mismatch:** Existing `pyproject.toml` / `.python-version` is pinned to `3.14`, whereas [BRIEF.md](BRIEF.md) defaulted to `3.12`. Should we stay on Python `3.14` or pin to `3.12` (broader hosting/wheel compatibility)? | Evaluate in `ADR-001`; verify `psycopg`/`sqlalchemy`/`redis` wheels + chosen host support | T-1, T-2 | Samuel | Open |
-| **Q2** | **Hosting platform:** Render, Railway, or Fly.io (with managed Postgres + Redis)? *(Evaluate early—by Milestone 2/3—to catch Postgres/Redis free-tier or TLS limits well before Day 6.)* | Undecided — options compared in `ADR-008` | T-15 (research by M2) | Samuel | Open |
-| **Q3** | **Short-code strategy:** Confirm Base62-encoded DB ID (starting at sequence `1_000_000`, sequential/guessable, zero collision design) vs random 7-char Base62 with retry. | Base62 of DB ID (`ADR-002`) | T-5 | Samuel | Proposed (Default) |
-| **Q4** | **Anonymous web-page creation:** Confirm allowing unauthenticated `POST /api/links` under strict per-IP rate limiting (e.g., 10 req/min) for frictionless recruiter demo. | Allowed (`ADR-006`) | T-11, T-13 | Samuel | Proposed (Default) |
-| **Q5** | **Ownership rules for `GET /api/links/{code}` and `DELETE /api/links/{code}`:** Confirm that both require a valid `X-API-Key` AND enforce `link.api_key_id == current_key.id` (`403` otherwise). | Enforce ownership on both (`ADR-006`) | T-12 | Samuel | Proposed (Default) |
-| **Q6** | **Existing `httpx2` dependency in `pyproject.toml`:** `dev` group currently lists `httpx2>=2.13.1` alongside `fastapi[standard]` (which already bundles `httpx`). Is `httpx2` intentional or can it be removed in T-1? | Remove if unintentional | T-1 | Samuel | Open |
-| **Q7** | **Rate limiter behavior during Redis outage:** Should `POST /api/links` fail-open (log warning, allow demo to keep working) or fail-closed (`503`) if Redis is unreachable? | Fail-open with warning log (`ADR-005`) | T-10 | Samuel | Proposed (Default) |
+| **Q1** | **Python version mismatch:** Existing `pyproject.toml` / `.python-version` is pinned to `3.14`, whereas [BRIEF.md](BRIEF.md) defaulted to `3.12`. Should we stay on Python `3.14` or pin to `3.12` (broader hosting/wheel compatibility)? | **Stay on Python `3.14`** (`ADR-001`; wheels verified OK on `3.14.3`, `python:3.14-slim` in Docker) | T-1, T-2 | Samuel | **Accepted** |
+| **Q2** | **Hosting platform:** Render, Railway, or Fly.io (with managed Postgres + Redis)? *(Evaluate early—by Milestone 2/3—to catch Postgres/Redis free-tier or TLS limits well before Day 6.)* | Undecided — options compared in `ADR-008` | T-15 (research by M2 / Sub-Phase `2.2`) | Samuel | Open |
+| **Q3** | **Short-code strategy:** Confirm Base62-encoded DB ID (starting at sequence `1_000_000`, sequential/guessable, zero collision design) vs random 7-char Base62 with retry. | Base62 of DB ID (`ADR-002`) | T-5 | Samuel | **Accepted (Default)** |
+| **Q4** | **Anonymous web-page creation:** Confirm allowing unauthenticated `POST /api/links` under strict per-IP rate limiting (e.g., 10 req/min) for frictionless recruiter demo. | Allowed (`ADR-006`) | T-11, T-13 | Samuel | **Accepted (Default)** |
+| **Q5** | **Ownership rules for `GET /api/links/{code}` and `DELETE /api/links/{code}`:** Confirm that both require a valid `X-API-Key` AND enforce `link.api_key_id == current_key.id` (`403` otherwise). | Enforce ownership on both (`ADR-006`) | T-12 | Samuel | **Accepted (Default)** |
+| **Q6** | **Existing `httpx2` dependency in `pyproject.toml`:** `dev` group currently lists `httpx2>=2.13.1` alongside `fastapi[standard]` (which already bundles `httpx`). Is `httpx2` intentional or can it be removed in T-1? | **Remove `httpx2`** in `T-1` (`fastapi[standard]` already bundles `httpx`) | T-1 | Samuel | **Accepted** |
+| **Q7** | **Rate limiter behavior during Redis outage:** Should `POST /api/links` fail-open (log warning, allow demo to keep working) or fail-closed (`503`) if Redis is unreachable? | Fail-open with warning log (`ADR-005`) | T-10 | Samuel | **Accepted (Default)** |
 | **Q8** | **Click analytics & load test stretch goals:** Plan to pursue after MVP deployment, or stop at MVP? | Defer strictly until after T-16 (live MVP deployed) | Post-MVP | Samuel | Open |
-| **Q9** | **Redirect status code:** Confirm HTTP `302 Found` + `Cache-Control: no-store` (not `301`) so expiration, deletion, and future analytics work reliably. | `302 Found` (`ADR-003`) | T-5 | Samuel | Proposed (Default) |
-| **Q10** | **Caching strategy:** Confirm Redis cache-aside with graceful PostgreSQL fallback on Redis errors. | Cache-aside + fallback (`ADR-004`) | T-9 | Samuel | Proposed (Default) |
+| **Q9** | **Redirect status code:** Confirm HTTP `302 Found` + `Cache-Control: no-store` (not `301`) so expiration, deletion, and future analytics work reliably. | `302 Found` (`ADR-003`) | T-5 | Samuel | **Accepted (Default)** |
+| **Q10** | **Caching strategy:** Confirm Redis cache-aside with graceful PostgreSQL fallback on Redis errors. | Cache-aside + fallback (`ADR-004`) | T-9 | Samuel | **Accepted (Default)** |
 
 ## 9. Glossary
 

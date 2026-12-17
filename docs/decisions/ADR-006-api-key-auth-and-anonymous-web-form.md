@@ -1,7 +1,7 @@
 # ADR-006: Hashed API-Key Auth, Ownership Rules, and Anonymous Web Form
 
 - **Date:** 2026-12-15
-- **Status:** Proposed (Default — Confirm Q4 & Q5 in [SPEC.md §8](../SPEC.md#8-open-questions))
+- **Status:** Accepted (Default confirmed in Phase 0 — [SPEC.md Q4 & Q5](../SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks))
 
 ## Context
 

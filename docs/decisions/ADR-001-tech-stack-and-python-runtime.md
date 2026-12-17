@@ -1,7 +1,7 @@
 # ADR-001: Core Tech Stack & Python Runtime Version
 
 - **Date:** 2026-12-15
-- **Status:** Proposed (Default — Confirm Python 3.12 vs 3.14 in [SPEC.md Q1](../SPEC.md#8-open-questions))
+- **Status:** Accepted (Web/ORM Stack Option A + Python `3.14` confirmed in Phase 0 — [SPEC.md Q1](../SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks))
 
 ## Context
 
@@ -47,14 +47,14 @@ We must choose:
 
 ## Decision
 
-- **Stack:** Use **FastAPI + synchronous SQLAlchemy 2.0 (`psycopg` v3) + Alembic + synchronous `redis-py` + `uv`**.
-- **Python version:** **Pending owner confirmation (Q1)** before T-1 adds Postgres/Redis dependencies.
+- **Stack:** **Accepted** — **FastAPI + synchronous SQLAlchemy 2.0 (`psycopg` v3) + Alembic + synchronous `redis-py` + `uv`**.
+- **Python version:** **Accepted — Stay on Python `3.14`** (`>=3.14` in `pyproject.toml`, `3.14` in `.python-version`, `python:3.14-slim` in `Dockerfile`). Phase 0 dry-run verified `sqlalchemy`, `psycopg[binary]`, `alembic`, `redis`, and `mypy` prebuilt wheels all install cleanly on local Python `3.14.3`, and Docker isolates runtime compatibility across hosts.
 
 ## Consequences
 
-- (+) Clean, debuggable, production-idiomatic stack with zero async test-fixture friction.
+- (+) Clean, debuggable, production-idiomatic stack with zero async test-fixture friction, aligned on Python `3.14`.
 - (+) Automatic OpenAPI docs (`/docs`) out of the box.
-- (-) Must confirm Python `3.12` vs `3.14` before locking `Dockerfile` and `uv.lock`.
+- (-) Containerized deployment (`python:3.14-slim`) is required on PaaS hosts that do not yet offer native Python 3.14 buildpacks.
 
 ## What Would Change This Decision
 

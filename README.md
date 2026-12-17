@@ -2,7 +2,7 @@
 
 A production-style Python URL shortener built with **FastAPI**, **PostgreSQL**, **Redis**, and a minimal plain HTML/JavaScript frontend.
 
-> **Project Status:** Phase 0–3 architecture, specification, ADRs, and vertical-slice plan are complete; implementation begins at Milestone 1 (`T-1`) in [docs/PLAN.md](docs/PLAN.md).
+> **Project Status:** Phase 0–3 architecture, specification, ADRs, vertical-slice plan, and execution runbook are complete; start with **Phase 0** in [docs/IMPLEMENTATION_GUIDE.md](docs/IMPLEMENTATION_GUIDE.md) before Milestone 1 (`T-1`) in [docs/PLAN.md](docs/PLAN.md).
 > *(Live demo link and GitHub Actions CI badge will be added at the top of this README once `T-3` and `T-15` are complete.)*
 
 ## Overview
@@ -51,6 +51,8 @@ All specifications, contracts, trade-offs, and session handoffs live in [docs/](
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — System design, data model, exact API contracts, error envelope, Redis/security design, and testing strategy
 - [docs/decisions/](docs/decisions/README.md) — Architecture Decision Records (`ADR-001`..`ADR-008`) documenting options and trade-offs
 - [docs/PLAN.md](docs/PLAN.md) — Milestone breakdown (`T-1`..`T-17`) and Requirements Traceability Matrix
+- [docs/IMPLEMENTATION_GUIDE.md](docs/IMPLEMENTATION_GUIDE.md) — Segmented Phase (`0`–`7`) and Sub-Phase (`0.1`–`7.2`) step-by-step execution runbook
+- [docs/TECH_STACK_AND_SETUP.md](docs/TECH_STACK_AND_SETUP.md) — Complete tool/package inventory and environment verification commands
 - [docs/PROGRESS.md](docs/PROGRESS.md) — Running session-to-session handoff log
 - [docs/PROMPTS.md](docs/PROMPTS.md) — Copy-paste prompt playbook for directed development
 - [docs/LEARNING.md](docs/LEARNING.md) — Developer learning journal
@@ -64,7 +66,7 @@ url-shortener/
 ├── pyproject.toml              # Project metadata, dependencies, tooling config
 ├── alembic/versions/           # Database migrations (T-4)
 ├── .github/workflows/          # GitHub Actions CI pipeline (T-3)
-├── docs/                       # Problem, Spec, Architecture, Plan, Progress, Prompts, ADRs
+├── docs/                       # Brief, Problem, Spec, Architecture, Plan, Implementation Guide, Progress, Prompts, Learning, ADRs
 ├── src/url_shortener/
 │   ├── main.py                 # FastAPI entrypoint
 │   ├── api/routes/             # HTTP route handlers

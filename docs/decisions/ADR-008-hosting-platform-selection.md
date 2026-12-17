@@ -1,7 +1,7 @@
 # ADR-008: Production Hosting Platform Selection
 
 - **Date:** 2026-12-15
-- **Status:** Open — Owner Must Evaluate by Milestone 2 / Day 2 and Confirm Before `T-15` ([SPEC.md Q2](../SPEC.md#8-open-questions))
+- **Status:** Open — Owner Must Evaluate by Milestone 2 / Day 2 and Confirm Before `T-15` ([SPEC.md Q2](../SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks))
 
 ## Context
 

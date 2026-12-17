@@ -64,12 +64,12 @@ If time runs short, skip tasks strictly in this order:
 
 ### T-1: Project Hygiene, Settings, Error Envelope & Static Checks
 - **Implements:** `NFR-6`, `NFR-3`, `FR-10` (baseline `/health` & `/docs`)
-- **Depends on:** Owner confirms `Q1` (Python `3.12` vs `3.14`) and `Q6` (`httpx2`) in [SPEC.md §8](SPEC.md#8-open-questions).
+- **Depends on:** Phase 0 resolved (`Q1`: Python `3.14`, `Q6`: remove `httpx2` — see [SPEC.md §8](SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks)).
 - **Goal:** Establish clean dependencies, typed configuration (`pydantic-settings` with `postgres://` normalization and prod fail-fast guard), standard JSON error envelope, structured logging, `mypy` + `ruff` + `.pre-commit-config.yaml`, and clean baseline tests.
 - **Files likely touched:** `pyproject.toml`, `uv.lock`, `.pre-commit-config.yaml`, `src/url_shortener/core/config.py`, `src/url_shortener/core/errors.py`, `src/url_shortener/core/logging.py`, `src/url_shortener/schemas/error.py`, `src/url_shortener/main.py`, `tests/unit/test_config.py`, `tests/unit/test_errors.py`, `tests/integration/test_health.py` (moved/consolidated from `tests/test_health.py`).
 - **Behavior:** Per [ARCHITECTURE.md §5.1, §8](ARCHITECTURE.md#51-standard-error-envelope).
 - **Acceptance:**
-  - `pyproject.toml` configures `ruff` (lint + format) and `mypy` (added to `[dependency-groups].dev`), adds required runtime deps (`pydantic-settings`, `sqlalchemy`, `psycopg[binary]`, `alembic`, `redis`), removes unused/broken `[project.scripts]` entry and (if confirmed) `httpx2`, and `.pre-commit-config.yaml` runs `ruff` + secret checks.
+  - `pyproject.toml` configures `ruff` (lint + format) and `mypy` (added to `[dependency-groups].dev`), adds required runtime deps (`pydantic-settings`, `sqlalchemy`, `psycopg[binary]`, `alembic`, `redis`), keeps Python `>=3.14`, removes unused/broken `[project.scripts]` entry and `httpx2`, and `.pre-commit-config.yaml` runs `ruff` + secret checks.
   - `Settings` loads all env vars in `.env.example`, normalizes `postgres://` and `postgresql://` → `postgresql+psycopg://`, and fails fast if `APP_ENV=production` still uses `localhost` defaults.
   - `main.py` exposes `create_app()` and `app = create_app()` with zero DB/Redis I/O at import time.
   - `AppError`, FastAPI `RequestValidationError`, and `500` return the exact `{"error": {"code", "message", "details"}}` envelope (while `GET /health` returns `HealthResponse`).

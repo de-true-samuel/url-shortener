@@ -13,9 +13,11 @@ This folder is the persistent memory and engineering control plane for the URL S
 | 4 | [ARCHITECTURE.md](ARCHITECTURE.md) | Phase 2: Design | **HOW** it is built: stack, folder boundaries, Mermaid diagrams, DB schema, API contracts, error envelope, Redis/rate-limit/security design, testing & deployment |
 | 5 | [decisions/README.md](decisions/README.md) | Phase 2: ADRs | Architecture Decision Records (`ADR-001`..`ADR-008`) capturing options, trade-offs, and confirmation status |
 | 6 | [PLAN.md](PLAN.md) | Phase 3: Plan | Walking-skeleton + vertical-slice milestones, detailed tasks (`T-1`..`T-17`), cut order, and Requirements Traceability Matrix |
-| 7 | [PROGRESS.md](PROGRESS.md) | Working loop | Live session-to-session handoff log (what's done, blockers, next steps, gotchas) |
-| 8 | [PROMPTS.md](PROMPTS.md) | Phase 4: Execute | Copy-paste prompt templates pre-tailored to this repository |
-| 9 | [LEARNING.md](LEARNING.md) | Growth | Junior developer learning journal (3 lines per session) |
+| 7 | [IMPLEMENTATION_GUIDE.md](IMPLEMENTATION_GUIDE.md) | Execution Runbook | Segmented Phase (`0`–`7`) & Sub-Phase (`0.1`–`7.2`) build playbook linking every step to `SPEC.md`, `ARCHITECTURE.md`, `PLAN.md`, `PROMPTS.md`, and ADRs |
+| 8 | [TECH_STACK_AND_SETUP.md](TECH_STACK_AND_SETUP.md) | Environment & Tooling | Complete inventory of required tools, packages, services, verification commands, and Windows/Docker troubleshooting |
+| 9 | [PROGRESS.md](PROGRESS.md) | Working loop | Live session-to-session handoff log (what's done, blockers, next steps, gotchas) |
+| 10 | [PROMPTS.md](PROMPTS.md) | Phase 4: Execute | Copy-paste prompt templates pre-tailored to this repository |
+| 11 | [LEARNING.md](LEARNING.md) | Growth | Junior developer learning journal (3 lines per session) |
 
 ## Traceability Chain
 
@@ -29,6 +31,6 @@ If code exists with no requirement ID, it is scope creep. If a requirement has n
 
 ## Quick Session Protocol
 
-1. **Start of session:** Have the agent read `AGENTS.md`, `docs/PROGRESS.md`, and the target task in `docs/PLAN.md`, then summarize back before changing anything.
+1. **Start of session:** Have the agent read `AGENTS.md`, `docs/PROGRESS.md`, and the target sub-phase/task in `docs/IMPLEMENTATION_GUIDE.md` and `docs/PLAN.md`, then summarize back before changing anything.
 2. **During a task:** Plan → confirm → write failing tests → implement → verify locally → skeptical diff review → commit.
 3. **End of session:** Update `docs/PLAN.md` (checkbox + traceability matrix), `docs/PROGRESS.md`, and `docs/LEARNING.md`.

@@ -1,7 +1,7 @@
 # ADR-004: Redis Cache-Aside with Graceful PostgreSQL Fallback
 
 - **Date:** 2026-12-15
-- **Status:** Proposed (Default — Confirm in [SPEC.md Q10](../SPEC.md#8-open-questions))
+- **Status:** Accepted (Default confirmed in Phase 0 — [SPEC.md Q10](../SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks))
 
 ## Context
 

@@ -5,7 +5,7 @@ Production-style Python URL shortener (FastAPI + PostgreSQL + Redis + plain HTML
 ## Read Before Working
 
 1. `docs/PROGRESS.md` — current status, recent decisions, gotchas, and next steps.
-2. `docs/PLAN.md` — active milestone, exact task definition (`T-x`), and traceability table.
+2. `docs/PLAN.md` & `docs/IMPLEMENTATION_GUIDE.md` — active milestone, exact task definition (`T-x`), phase/sub-phase execution sequence, and traceability table.
 3. `docs/SPEC.md` — single source of truth for **WHAT** to build (`FR-*`, `NFR-*`, acceptance criteria, open questions, glossary).
 4. `docs/ARCHITECTURE.md` — **HOW** the system is organized (layout, schema, API contracts, error envelope, Redis/security design).
 5. `docs/decisions/` — Architecture Decision Records (ADRs). Do **not** reverse an `Accepted` ADR without explicit user approval. For `Proposed (Default)` ADRs, confirm with the user before locking them into code.
@@ -39,7 +39,7 @@ alembic/             # Database migrations (never edit applied migrations)
 tests/
 ├── unit/            # Pure unit tests (no DB/Redis required)
 └── integration/     # End-to-end API tests against real Postgres and Redis
-docs/                # PROBLEM, SPEC, ARCHITECTURE, PLAN, PROGRESS, LEARNING, PROMPTS, decisions/
+docs/                # BRIEF, PROBLEM, SPEC, ARCHITECTURE, PLAN, IMPLEMENTATION_GUIDE, TECH_STACK_AND_SETUP, PROGRESS, LEARNING, PROMPTS, decisions/
 ```
 
 ## Engineering Conventions

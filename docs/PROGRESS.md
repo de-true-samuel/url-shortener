@@ -2,46 +2,57 @@
 
 > **Session handoff log.** Updated at the end of every working session so session N+1 starts with zero guesswork.
 
-## Last Updated: 2026-12-15
+## Last Updated: 2026-12-17
 
 ## Done
 
 - **Phase 0–3 Planning & Coordination Docs Complete:**
   - Created `AGENTS.md` (permanent agent rules, exact `uv` commands, conventions, DoD).
-  - Created `docs/README.md`, `docs/BRIEF.md`, `docs/PROBLEM.md`, `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/LEARNING.md`, `docs/PROMPTS.md`.
-  - Created Architecture Decision Records `docs/decisions/ADR-001` through `ADR-008` (with explicit `Accepted` / `Proposed (Default)` / `Open` status tracking).
+  - Created `docs/README.md`, `docs/BRIEF.md`, `docs/PROBLEM.md`, `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/IMPLEMENTATION_GUIDE.md`, `docs/TECH_STACK_AND_SETUP.md`, `docs/PROGRESS.md`, `docs/LEARNING.md`, `docs/PROMPTS.md`.
+  - Created Architecture Decision Records `docs/decisions/ADR-001` through `ADR-008` (with explicit `Accepted` / `Open` status tracking).
   - Created target package folder structure (`src/url_shortener/{api/routes,core,db,schemas,services,static}`, `alembic/versions/`, `.github/workflows/`, `tests/{unit,integration}/`).
   - Created `.env.example`, hardened `.gitignore`, and initialized `README.md`.
+- **Phase 0 Complete (2026-12-17 — Sub-Phases `0.1`, `0.2`, `0.3`):**
+  - **Sub-Phase `0.1`:** Confirmed `Q1` (stay on **Python `3.14`**, `python:3.14-slim` in Docker; dry-run wheel check verified `sqlalchemy`, `psycopg[binary]`, `alembic`, `redis`, and `mypy` wheels on `3.14.3`) and `Q6` (remove `httpx2` in `T-1`).
+  - **Sub-Phase `0.2`:** Picked and accepted all default ADRs (`ADR-001`–`ADR-006`; `ADR-007` already accepted).
+  - **Sub-Phase `0.3`:** Verified local environment (`git 2.53.0`, `gh 2.89.0`, `uv 0.12.13`, `Docker 29.9.3` daemon running, `pytest` passing, `.env` gitignored). Resolved local Windows `postgresql-x64-18` port `5432` conflict by standardizing Docker Compose host Postgres mapping to `5433:5432` in `.env.example` and `docs/ARCHITECTURE.md` (with `5433` free).
 - **Pre-existing minimal stub (already in repo before planning):**
   - `uv` workspace (`uv 0.12.13`), FastAPI `0.143.0`, `pytest 9.1.1`, `ruff 0.17.1`, `pre-commit 4.7.0`.
   - Minimal `GET /health` in `src/url_shortener/main.py` and `tests/test_health.py` (`test_docs` passes).
 
 ## In Progress
 
-- Awaiting owner confirmation on open questions (`Q1`–`Q10` in [docs/SPEC.md §8](SPEC.md#8-open-questions)) before starting **T-1**.
+- Phase 0 (`Sub-Phases 0.1`–`0.3`) complete and verified — ready to begin **Phase 1 / Milestone 1 (`T-1`, Sub-Phase `1.1`)**.
 
 ## Decisions Made
 
-- **Accepted:** Plain static HTML + vanilla JS frontend (`ADR-007`), MoSCoW scope & binding cut order (`docs/PROBLEM.md`).
-- **Proposed (Default — awaiting owner confirmation):** FastAPI + sync SQLAlchemy 2.0 + `psycopg` v3 + Redis (`ADR-001`), Base62 of sequence ID starting at `1_000_000` (`ADR-002`), HTTP `302` + `Cache-Control: no-store` (`ADR-003`), Redis cache-aside with Postgres fallback (`ADR-004`), Redis Lua ZSET sliding-window rate limiter with fail-open (`ADR-005`), hashed API keys + anonymous web creation + owner-only GET/DELETE (`ADR-006`).
-- **Open:** Python `3.12` vs `3.14` (`Q1` / `ADR-001`), production hosting platform (`Q2` / `ADR-008`).
+- **Accepted:**
+  - `ADR-001` / `Q1`: FastAPI + sync SQLAlchemy 2.0 + `psycopg` v3 + Alembic + sync `redis-py` + `uv` on **Python `3.14`** (`python:3.14-slim` in Docker).
+  - `ADR-002` / `Q3`: Base62 of PostgreSQL identity sequence ID starting at `1_000_000`.
+  - `ADR-003` / `Q9`: HTTP `302 Found` + `Cache-Control: no-store`.
+  - `ADR-004` / `Q10`: Redis cache-aside with PostgreSQL fallback.
+  - `ADR-005` / `Q7`: Atomic Redis Lua ZSET sliding-window rate limiter with fail-open degradation.
+  - `ADR-006` / `Q4` & `Q5`: Hashed 256-bit API keys + anonymous `POST /api/links` under per-IP rate limit + owner-only `GET`/`DELETE /api/links/{code}`.
+  - `ADR-007`: Plain static HTML + vanilla JS frontend, MoSCoW scope & binding cut order (`docs/PROBLEM.md`).
+  - `Q6`: Remove `httpx2` from `[dependency-groups].dev` in `T-1`.
+  - Host Postgres port: Map Docker Compose Postgres to host `5433:5432` (`.env.example` uses `localhost:5433`) so local `postgresql-x64-18` on `5432` remains untouched.
+- **Open (Undecided — Not Blocking Phase 1):** Production hosting platform (`Q2` / `ADR-008`, needed at Sub-Phase `2.2` / `T-15`), stretch goals (`Q8`, post-MVP).
 
 ## Known Issues / Existing Workspace Tech Debt (Address in T-1)
 
-1. **Python version mismatch (`Q1`):** `.python-version` and `pyproject.toml` currently specify Python `3.14` (`3.14.3` installed locally), while `docs/BRIEF.md` defaulted to `3.12`. Must confirm before installing `psycopg`, `sqlalchemy`, `alembic`, `redis`, and `mypy` in `T-1`.
-2. **Existing `ruff` lint error:** `tests/test_health.py:1` currently has an unsorted import block (`I001`) and imports `from src.url_shortener.main import app` instead of `from url_shortener.main import app`. Clean up in `T-1`.
-3. **Broken script entry point:** `pyproject.toml` declares `[project.scripts] url-shortener = "url_shortener:main"`, but `src/url_shortener/__init__.py` is empty (no `main` symbol). Fix or remove in `T-1`.
-4. **Possible stray dev dependency (`Q6`):** `pyproject.toml` lists `httpx2>=2.13.1` in `[dependency-groups].dev` (`fastapi[standard]` already bundles standard `httpx`). Confirm with owner before removing in `T-1`.
+1. **Existing `ruff` lint error:** `tests/test_health.py:1` currently has an unsorted import block (`I001`) and imports `from src.url_shortener.main import app` instead of `from url_shortener.main import app`. Move/fix in `T-1`.
+2. **Broken script entry point:** `pyproject.toml` declares `[project.scripts] url-shortener = "url_shortener:main"`, but `src/url_shortener/__init__.py` is empty (no `main` symbol). Remove in `T-1`.
+3. **Unintentional dev dependency (`Q6` — Accepted to remove):** `pyproject.toml` lists `httpx2>=2.13.1` in `[dependency-groups].dev` (`fastapi[standard]` already bundles `httpx`). Remove in `T-1`.
 
 ## Next Steps
 
-1. **Owner review & decisions:** Confirm `Q1` (Python 3.12 vs 3.14), `Q6` (`httpx2`), `Q3` (Base62 vs random), `Q9` (`302 Found`), `Q10` (Redis cache-aside), `Q4`/`Q5` (anonymous form + ownership), `Q7` (rate-limit fail-open), and evaluate `Q2` (hosting platform) by Milestone 2 so deployment constraints are settled early.
-2. **Execute Milestone 1 (`T-1`):** Clean up `pyproject.toml`, add `mypy` + `.pre-commit-config.yaml`, add `core/config.py` (with `postgres://` normalization + prod fail-fast guard), `core/errors.py`, `core/logging.py`, and move/fix `tests/test_health.py` → `tests/integration/test_health.py`.
-3. **Execute `T-2` & `T-3`:** `Dockerfile` + `docker-compose.yml` (Postgres 16 + Redis 7) and GitHub Actions CI.
-4. **Execute `T-4` & `T-5`:** Alembic initial migration + working create/redirect vertical slice.
+1. **Execute Phase 1 / Milestone 1 (`T-1`, Sub-Phase `1.1`):** Create branch `feat/t-1-core-setup`, clean up `pyproject.toml` (Python `>=3.14`, add runtime deps + `mypy`, remove `httpx2` & broken script entry), add `.pre-commit-config.yaml`, `core/config.py` (with `postgres://` normalization + prod fail-fast guard), `core/errors.py`, `core/logging.py`, and move/fix `tests/test_health.py` → `tests/integration/test_health.py`.
+2. **Execute `T-2` & `T-3`:** `Dockerfile` (`python:3.14-slim`) + `docker-compose.yml` (Postgres `5433:5432` + Redis `6379:6379`) and GitHub Actions CI.
+3. **Execute `T-4` & `T-5`:** Alembic initial migration + working create/redirect vertical slice.
 
 ## Gotchas for Next Session
 
-- Local environment verified: Windows with `uv 0.12.13`, `Python 3.14.3`, `Docker 29.9.3`, `gh` authenticated as `de-true-samuel`.
+- Local environment verified (2026-12-17): Windows with `uv 0.12.13`, `Python 3.14.3` (wheels verified OK for `sqlalchemy`, `psycopg[binary]`, `alembic`, `redis`, `mypy`), `Docker 29.9.3` (daemon running), `gh` authenticated as `de-true-samuel`.
+- Local Windows service `postgresql-x64-18` occupies host port `5432` — always use host port `5433` in `.env.example` / `docker-compose.yml` (`5433:5432`), while inside Docker Compose the `app` container connects to `postgres:5432`.
 - Always mount `GET /{code}` **last** in FastAPI so it never shadows `/health`, `/docs`, `/openapi.json`, `/api/*`, or `/`.
 - Never implement `T-1`..`T-17` all at once—run **one task per focused session** using the templates in [docs/PROMPTS.md](PROMPTS.md).

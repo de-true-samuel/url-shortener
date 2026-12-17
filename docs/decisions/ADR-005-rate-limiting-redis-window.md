@@ -1,7 +1,7 @@
 # ADR-005: Redis Sliding-Window Rate Limiting with Fail-Open Degradation
 
 - **Date:** 2026-12-15
-- **Status:** Proposed (Default — Confirm fail-open behavior in [SPEC.md Q7](../SPEC.md#8-open-questions))
+- **Status:** Accepted (Default confirmed in Phase 0 — [SPEC.md Q7](../SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks))
 
 ## Context
 

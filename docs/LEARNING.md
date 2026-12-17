@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Phase 0: Pre-Flight Decisions & Environment Readiness
+
+- **Learned:** Checking host ports and running a non-destructive `uv run --with ...` dry-run wheel check in Phase 0 catches environment collisions (like local `postgresql-x64-18` already holding port `5432`) and verifies Python `3.14.3` wheel availability before touching a single line of application code.
+- **Mistake / Surprise:** Found an existing Postgres Windows service on `5432` and an unintentional `httpx2` dependency in `pyproject.toml` that would have caused confusing `T-2` port conflicts and bloat if skipped.
+- **Next time:** Always verify ports (`8000`/`5433`/`6379`) and run dry-run dependency checks before kicking off Milestone 1.
+
 ## 2026-12-15 — Phase 0–3 Planning, Documentation & Skeptical Audit
 
 - **Learned:** Writing acceptance criteria, exact API contracts, and ADRs *before* coding — and then running a fresh-eyes skeptical audit — catches real bugs before a line of app code exists: sub-second TTL truncation falsely returning `410`, `X-Forwarded-For` leftmost-IP rate-limit spoofing, `<input type="datetime-local">` timezone-naive traps, and cloud `postgres://` driver URL mismatches.
