@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-13: Plain HTML + Vanilla JS Web Page (`GET /`)
+
+- **Learned:** Resolving `static/index.html` relative to `Path(__file__).resolve().parents[2]` works cleanly regardless of working directory, and mounting `web_router` before `redirect_router` ensures `GET /` is never intercepted by `GET /{code}`.
+- **Mistake / Surprise:** Using `novalidate` on `<form>` ensures schemes like `ftp://` reach `/api/links` instead of being silently swallowed by browser HTML5 URL tooltips, so users actually see the backend's `422` validation message via `.textContent`.
+- **Next time:** Include explicit automated checks banning `innerHTML` and external CDN frameworks alongside DOM control assertions so frontend XSS hygiene never regresses.
+
 ## 2026-12-17 — Task T-12: Inspect & Delete Link Endpoints + Cache Invalidation
 
 - **Learned:** Sharing `_get_owned_link()` between `get_link()` and `delete_link()` keeps `404`/`403` ownership checks identical while cleanly bypassing `resolve_link()`'s `410` expiration gate so expired links remain inspectable and deletable.

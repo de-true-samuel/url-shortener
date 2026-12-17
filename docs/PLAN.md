@@ -48,7 +48,7 @@ If time runs short, skip tasks strictly in this order:
 ### Milestone 4: API-Key Auth, Link Management & Web UI
 - [x] **T-11:** Hashed API-key auth middleware (`X-API-Key`) and operator CLI (`create-key`, `revoke-key`) (`FR-7`, `NFR-3`)
 - [x] **T-12:** `GET /api/links/{code}` and `DELETE /api/links/{code}` with ownership & cache invalidation (`FR-6`, `NFR-5`) *(DELETE is Cut Order #4)*
-- [ ] **T-13:** Plain HTML + vanilla JS web page (`GET /`) (`FR-9`)
+- [x] **T-13:** Plain HTML + vanilla JS web page (`GET /`) (`FR-9`)
 
 ### Milestone 5: Hardening & Verification
 - [ ] **T-14:** Deep health check (`GET /health` Postgres + Redis probes), OpenAPI polish, and full integration/audit pass (`FR-10`, `NFR-1`..`NFR-8`)
@@ -341,7 +341,7 @@ Update this table at the end of every task. Run the Requirements Audit prompt (`
 | **FR-6** | `GET` & `DELETE /api/links/{code}` + ownership + eviction *(Cut #4)* | T-12 | `api/routes/links.py`, `services/links.py` | `tests/integration/test_link_management.py` | ✅ Done |
 | **FR-7** | Hashed `X-API-Key` auth + operator CLI | T-11 | `core/security.py`, `services/auth.py`, `api/dependencies.py`, `cli.py` | `tests/unit/test_api_key_security.py`, `tests/integration/test_auth.py` | ✅ Done |
 | **FR-8** | Redis sliding-window rate limiting (`429` + headers) | T-10, T-11, T-12 | `services/rate_limit.py`, `api/dependencies.py`, `api/routes/links.py`, `core/errors.py` | `tests/unit/test_client_ip.py`, `tests/integration/test_rate_limit.py`, `tests/integration/test_auth.py`, `tests/integration/test_link_management.py` | ✅ Done |
-| **FR-9** | Plain HTML + vanilla JS web page (`GET /`) | T-13 | `static/index.html`, `api/routes/web.py` | `tests/integration/test_web_ui.py` (+ manual browser check) | ⬜ Pending |
+| **FR-9** | Plain HTML + vanilla JS web page (`GET /`) | T-13 | `static/index.html`, `api/routes/web.py`, `main.py` | `tests/integration/test_web_ui.py` | ✅ Done |
 | **FR-10** | Health check (`GET /health`) & OpenAPI (`/docs`) | T-1, T-14 | `api/routes/health.py`, `main.py` | `tests/integration/test_health.py` | 🔧 Partial (stub `/health` exists) |
 | **NFR-1** | Cached redirect `< 10ms` app-side; cache miss repopulates | T-9, T-14 | `services/links.py`, `db/redis.py` | `tests/integration/test_redirect_cache.py` | 🔧 Partial (`T-9` cache-aside & zero-SQL hit verified; benchmark in `T-14`) |
 | **NFR-2** | URL security (scheme, length, private IP, loop) | T-6 | `core/security.py` | `tests/unit/test_url_validation.py`, `tests/integration/test_url_validation_api.py` | ✅ Done |
