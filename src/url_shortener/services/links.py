@@ -48,12 +48,32 @@ def _next_link_id(db: Session) -> int:
     )
 
 
+def _validate_expires_at(expires_at: datetime | None) -> datetime | None:
+    if expires_at is None:
+        return None
+    if expires_at.tzinfo is None or expires_at.utcoffset() is None:
+        raise AppError(
+            status_code=422,
+            code="INVALID_EXPIRATION",
+            message="Expiration timestamp must include a timezone offset or 'Z'.",
+        )
+    utc_expires = expires_at.astimezone(UTC)
+    if utc_expires <= datetime.now(UTC):
+        raise AppError(
+            status_code=422,
+            code="INVALID_EXPIRATION",
+            message="Expiration timestamp must be in the future.",
+        )
+    return utc_expires
+
+
 def _try_insert_link(
     db: Session,
     *,
     link_id: int,
     code: str,
     target_url: str,
+    expires_at: datetime | None,
     api_key_id: int | None,
 ) -> Link | None:
     """Attempt a savepoint-guarded insert; return None on IntegrityError."""
@@ -61,6 +81,7 @@ def _try_insert_link(
         id=link_id,
         code=code,
         target_url=target_url,
+        expires_at=expires_at,
         api_key_id=api_key_id,
     )
     try:
@@ -81,6 +102,7 @@ def create_link(
     target_url: str,
     base_url: str,
     custom_alias: str | None = None,
+    expires_at: datetime | None = None,
     max_url_length: int = 2048,
     block_private_ips: bool = True,
     api_key_id: int | None = None,
@@ -92,6 +114,7 @@ def create_link(
         max_url_length=max_url_length,
         block_private_ips=block_private_ips,
     )
+    validated_expires_at = _validate_expires_at(expires_at)
 
     if custom_alias is not None:
         validated_alias = validate_custom_alias(custom_alias)
@@ -100,6 +123,7 @@ def create_link(
             link_id=_next_link_id(db),
             code=validated_alias,
             target_url=cleaned_url,
+            expires_at=validated_expires_at,
             api_key_id=api_key_id,
         )
         if inserted is None:
@@ -122,6 +146,7 @@ def create_link(
             link_id=link_id,
             code=code,
             target_url=cleaned_url,
+            expires_at=validated_expires_at,
             api_key_id=api_key_id,
         )
         if inserted is not None:
@@ -136,12 +161,18 @@ def create_link(
 
 
 def resolve_link(db: Session, code: str) -> str:
-    """Resolve an active short code to its target_url."""
+    """Resolve an active, non-expired short code to its target_url."""
     link = db.execute(select(Link).where(Link.code == code)).scalar_one_or_none()
     if link is None:
         raise AppError(
             status_code=404,
             code="LINK_NOT_FOUND",
             message=f"Short link '{code}' was not found.",
+        )
+    if link.expires_at is not None and _to_utc(link.expires_at) <= datetime.now(UTC):
+        raise AppError(
+            status_code=410,
+            code="LINK_EXPIRED",
+            message=f"Short link '{code}' has expired.",
         )
     return link.target_url
