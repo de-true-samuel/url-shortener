@@ -12,7 +12,7 @@
 - **Milestone 3 (Day 3): Redis Caching & Rate Limiting** — `T-9`..`T-10` (cache-aside + Postgres fallback, sliding-window rate limiting)
 - **Milestone 4 (Day 4): API-Key Auth, Link Management & Web Page** — `T-11`..`T-13` (hashed API keys + CLI, GET/DELETE + ownership + cache invalidation, plain HTML/JS web UI)
 - **Milestone 5 (Day 5): Hardening, Full Integration Suite & Audit** — `T-14` (full real-service edge-case coverage, `/health` checks, traceability audit)
-- **Milestone 6 (Day 6–7): Deployment & Portfolio Finish** — `T-15`..`T-17` (production deployment + live smoke test, portfolio `README.md`, optional post-MVP stretch gate)
+- **Milestone 6 (Post-Development): Deployment & Portfolio Finish** — `Q2` + `T-15`..`T-16` (hosting selection, production deployment + live smoke test, portfolio `README.md`)
 
 ### Binding Cut-Order Checkpoints
 
@@ -23,7 +23,7 @@ If time runs short, skip tasks strictly in this order:
 4. Cut 4th: **`T-12` (DELETE portion; and GET portion only if still short on time)** — `DELETE /api/links/{code}` (`FR-6`).
 5. **Never cut:** `T-1`..`T-6`, `T-9`, `T-10`, `T-11`, `T-13`, `T-14`, `T-15`, `T-16`.
 
-> **Early Risk-Reduction Checkpoint (Milestone 2 / Day 2):** Confirm hosting platform (`Q2` / [ADR-008](decisions/ADR-008-hosting-platform-selection.md)) — including managed Postgres/Redis free-tier limits, TLS (`rediss://`), and Python version support — *before* Day 3 so deployment (`T-15`) has zero surprises on Day 6.
+> **Post-Development Deployment Gate (Phase 6 / Sub-Phase `6.1`):** Hosting platform selection (`Q2` / [ADR-008](decisions/ADR-008-hosting-platform-selection.md)) and live deployment (`T-15`) are scheduled *after* all v1 specs (`T-1`..`T-14`) are implemented and verified locally + in CI.
 
 ---
 
@@ -292,7 +292,7 @@ If time runs short, skip tasks strictly in this order:
 
 ### T-15: Production Deployment & Live Smoke Test
 - **Implements:** `NFR-7`, `NFR-8`, `PROBLEM.md §6`
-- **Depends on:** `T-14`, Owner chooses hosting platform in `Q2` / [ADR-008](decisions/ADR-008-hosting-platform-selection.md)
+- **Depends on:** `T-14`, Owner confirms hosting platform in `Q2` / [ADR-008](decisions/ADR-008-hosting-platform-selection.md) (Phase 6, Sub-Phase `6.1`)
 - **Goal:** Deploy the containerized app with managed PostgreSQL and managed Redis to a public HTTPS URL, verify migrations and health checks, and smoke-test all flows live.
 - **Files likely touched:** Platform config (`render.yaml` or `fly.toml`, if applicable), `docs/decisions/ADR-008-hosting-platform-selection.md`, `docs/PROGRESS.md`.
 - **Acceptance:**

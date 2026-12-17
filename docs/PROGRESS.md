@@ -44,7 +44,7 @@
 
 ## In Progress
 
-- Phase 2 in progress — Sub-Phase `2.1` (`T-6`) complete; **paused at Sub-Phase `2.2` (`Q2` / `ADR-008`: Hosting Platform Selection)** awaiting owner decision before continuing to `2.3` (`T-7`) and `2.4` (`T-8`).
+- Phase 2 in progress — Sub-Phase `2.1` (`T-6`) complete; hosting decision (`Q2` / `ADR-008`) and deployment (`T-15`) moved to post-development Phase 6 per owner; continuing with **Sub-Phase `2.2` (`T-7`: Custom Aliases)** and **Sub-Phase `2.3` (`T-8`: Link Expiration)**.
 
 ## Decisions Made
 
@@ -56,9 +56,10 @@
   - `ADR-005` / `Q7`: Atomic Redis Lua ZSET sliding-window rate limiter with fail-open degradation.
   - `ADR-006` / `Q4` & `Q5`: Hashed 256-bit API keys + anonymous `POST /api/links` under per-IP rate limit + owner-only `GET`/`DELETE /api/links/{code}`.
   - `ADR-007`: Plain static HTML + vanilla JS frontend, MoSCoW scope & binding cut order (`docs/PROBLEM.md`).
-  - `Q6`: Remove `httpx2` from `[dependency-groups].dev` in `T-1`.
+  - `Q6`: Keep `httpx2` in `[dependency-groups].dev` (verified required by `starlette 1.7.0` `TestClient`).
   - Host Postgres port: Map Docker Compose Postgres to host `5434:5432` (`.env.example` uses `localhost:5434`) so local `postgresql-x64-18` (`5432`) and other containers (`5433`) remain untouched.
-- **Open (Undecided — Not Blocking Phase 1):** Production hosting platform (`Q2` / `ADR-008`, needed at Sub-Phase `2.2` / `T-15`), stretch goals (`Q8`, post-MVP).
+  - Deployment timing: Deferred hosting platform selection (`Q2` / `ADR-008`) and deployment (`T-15`) to Post-Development Phase 6 (`Sub-Phase 6.1`) so all v1 specs (`T-1`..`T-14`) are implemented first.
+- **Open (Undecided — Deferred to Post-Dev Phase 6):** Production hosting platform (`Q2` / `ADR-008`, Sub-Phase `6.1` / `T-15`), stretch goals (`Q8`, post-MVP).
 
 ## Known Issues / Existing Workspace Tech Debt (Address in T-1)
 
@@ -66,8 +67,8 @@
 
 ## Next Steps
 
-1. **Resolve Sub-Phase `2.2` (`Q2` / `ADR-008`):** Owner chooses production hosting platform (Render / Railway / Fly.io + optional Neon Postgres / Upstash Redis) and records decision in `ADR-008` + `SPEC.md §8`.
-2. **Execute `T-7` & `T-8` (Sub-Phases `2.3` & `2.4`):** Custom aliases (`FR-3`) and UTC link expiration (`FR-4`), then commit & push Phase 2 to `origin/main`.
+1. **Execute `T-7` & `T-8` (Phase 2, Sub-Phases `2.2` & `2.3`):** Custom aliases (`FR-3`) and UTC link expiration (`FR-4`), then commit & push Phase 2 to `origin/main`.
+2. **Execute Phases 3–5 (`T-9`..`T-14`):** Implement all remaining v1 specs (Redis caching, rate limiting, API-key auth, link management, web UI, deep `/health` & audit) before Phase 6 (`Q2` hosting decision & deployment).
 
 ## Gotchas for Next Session
 

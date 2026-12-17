@@ -47,11 +47,11 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
 | --- | --- | --- | --- | --- | --- |
 | **Phase 0** | Pre-Flight Decisions & Environment Readiness | Pre-M1 (Day 0–1) | Gate for `T-1`..`T-13` (Milestones 1–4) | `0.1`, `0.2`, `0.3` | Never Cut |
 | **Phase 1** | Foundation, Containerization & Walking Skeleton | Milestone 1 (Day 1) | `T-1`, `T-2`, `T-3`, `T-4`, `T-5` | `1.1`–`1.5` | Never Cut |
-| **Phase 2** | Input Security, Hosting Spike, Aliases & Expiration | Milestone 2 (Day 2) | `T-6`, `Q2`, `T-7`, `T-8` | `2.1`–`2.4` | Mixed (`2.1`–`2.2` Never Cut; `2.3` Cut #3; `2.4` Cut #2) |
+| **Phase 2** | Input Security, Aliases & Expiration | Milestone 2 (Day 2) | `T-6`, `T-7`, `T-8` | `2.1`–`2.3` | Mixed (`2.1` Never Cut; `2.2` Cut #3; `2.3` Cut #2) |
 | **Phase 3** | Redis Caching, Rate Limiting & Mid-Build Audit | Milestone 3 (Day 3) | `T-9`, `T-10`, Audit | `3.1`–`3.3` | Never Cut |
 | **Phase 4** | API-Key Auth, Link Management & Public Web UI | Milestone 4 (Day 4) | `T-11`, `T-12`, `T-13` | `4.1`–`4.3` | Mixed (`4.1`, `4.3` Never Cut; `4.2` DELETE Cut #4) |
 | **Phase 5** | Deep Health, OpenAPI Polish & Pre-Release Audit | Milestone 5 (Day 5) | `T-14` | `5.1`–`5.2` | Never Cut |
-| **Phase 6** | Production Deployment & Portfolio Showcase | Milestone 6 (Day 6–7) | `T-15`, `T-16` | `6.1`–`6.3` | Never Cut |
+| **Phase 6** | Post-Development Deployment & Portfolio Showcase | Milestone 6 (Post-Dev) | `Q2`, `T-15`, `T-16` | `6.1`–`6.4` | Never Cut |
 | **Phase 7** | Post-MVP Stretch Goals (Optional) | Post-MVP | `T-17` | `7.1`–`7.2` | Cut #1 (Stretch Only) |
 
 ---
@@ -212,10 +212,10 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
 
 ---
 
-## Phase 2: Input Security, Hosting Spike, Aliases & Expiration
+## Phase 2: Input Security, Aliases & Expiration
 
 > **Milestone 2 (Day 2).**
-> **Goal:** Harden URL input against SSRF/abuse/loops, settle the hosting platform early to eliminate Day 6 risk, then add custom aliases (`Cut #3`) and link expiration (`Cut #2`).
+> **Goal:** Harden URL input against SSRF/abuse/loops, then add custom aliases (`Cut #3`) and link expiration (`Cut #2`). *(Hosting platform selection `Q2` and deployment `T-15` are deferred to the Post-Development Phase 6 per owner.)*
 
 ### Sub-Phase 2.1: Strict URL Validation, SSRF/Private-IP Blocking & Loop Prevention (`T-6`)
 - **Task & Requirements:** `T-6` (`FR-2`, `NFR-2`)
@@ -235,21 +235,7 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   4. **Review & Handoff:** Skeptical review; commit `feat(security): enforce strict URL validation, SSRF, and loop checks (T-6, FR-2, NFR-2)`.
 - **Exit Gate:** Entire `FR-2` matrix green; invalid URLs return exact documented error codes and write nothing to Postgres.
 
-### Sub-Phase 2.2: Early Hosting Platform Spike & Decision Gate (`Q2` / `ADR-008`)
-- **Task & Requirements:** Early Risk-Reduction Checkpoint for `T-15` (`NFR-7`)
-- **Priority:** Core (Never Cut — Prevents Day 6 Deployment Surprises)
-- **Connected Docs:**
-  - [PLAN.md §Early Risk-Reduction Checkpoint](PLAN.md#binding-cut-order-checkpoints)
-  - [ADR-008 (Hosting Platform Selection)](decisions/ADR-008-hosting-platform-selection.md)
-  - [SPEC.md §8 (`Q2`)](SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks), [PROBLEM.md §8 (Risks)](PROBLEM.md#8-risks--mitigations)
-  - [PROMPTS.md §4b (Research / Spike)](PROMPTS.md#4b-research--spike-without-changing-files-use-for-q1q2unknowns)
-- **What to Do:**
-  1. Compare current 2026 free/starter plans for Render, Railway, and Fly.io (+ Neon Postgres / Upstash Redis if targeting \$0/month).
-  2. Verify: Docker deployment support, persistent Postgres without 30-day wipe (or acceptable reset plan), Redis TLS (`rediss://`) requirements, reverse-proxy `X-Forwarded-For` hop count (`TRUSTED_PROXY_HOPS`), and sleep/cold-start behavior.
-  3. Record your final choice and exact plan limits in [ADR-008](decisions/ADR-008-hosting-platform-selection.md) (`Status: Accepted`) and mark `Q2` resolved in [SPEC.md §8](SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks).
-- **Exit Gate:** Hosting platform is `Accepted` in `ADR-008` with concrete env/TLS/proxy requirements known before Phase 3 begins.
-
-### Sub-Phase 2.3: Custom Aliases & Reserved-Word Protection (`T-7`) *(Cut Order #3)*
+### Sub-Phase 2.2: Custom Aliases & Reserved-Word Protection (`T-7`) *(Cut Order #3)*
 - **Task & Requirements:** `T-7` (`FR-3`, `NFR-5`)
 - **Priority:** Should (**Cut Order #3** — skip if behind schedule) | **Branch:** `feat/t-7-custom-aliases`
 - **Prerequisites:** Sub-Phase `1.5` (`T-5`)
@@ -266,7 +252,7 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   3. **Verify, Review & Handoff:** Run full checks; commit `feat(links): add custom aliases and reserved-word protection (T-7, FR-3)`.
 - **Exit Gate:** Alias validation precedence, `409` conflict handling, and Base62 sequence-skip test all green.
 
-### Sub-Phase 2.4: Link Expiration (`T-8`) *(Cut Order #2)*
+### Sub-Phase 2.3: Link Expiration (`T-8`) *(Cut Order #2)*
 - **Task & Requirements:** `T-8` (`FR-4`, `NFR-5`)
 - **Priority:** Should (**Cut Order #2** — skip if behind schedule) | **Branch:** `feat/t-8-link-expiration`
 - **Prerequisites:** Sub-Phase `1.5` (`T-5`)
@@ -282,7 +268,7 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
      - Expired link (`expires_at <= now_utc`) on `GET /{code}` → `410 Gone` (`LINK_EXPIRED`) with **no `Location` header**.
   2. **Implement:** Add `expires_at: datetime | None = None` to `CreateLinkRequest`; enforce `tzinfo is not None` and `expires_at.astimezone(UTC) > datetime.now(UTC)`; check expiration in `services/links.py` (`resolve_link`) raising `LinkExpiredError` (`410`).
   3. **Verify, Review & Handoff:** Run full checks; commit `feat(links): add UTC link expiration and 410 Gone handling (T-8, FR-4)`.
-- **Exit Gate (Milestone 2 Complete):** Validation, early hosting decision, aliases, and expiration all verified and committed.
+- **Exit Gate (Milestone 2 Complete):** Validation, aliases, and expiration all verified and committed.
 
 ---
 
@@ -294,7 +280,7 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
 ### Sub-Phase 3.1: Redis Cache-Aside Redirects & Graceful Fallback (`T-9`)
 - **Task & Requirements:** `T-9` (`FR-5`, `FR-4` cache TTL/eviction, `NFR-1`, `NFR-4`, `NFR-5`)
 - **Priority:** Core (Never Cut) | **Branch:** `feat/t-9-redis-cache`
-- **Prerequisites:** Sub-Phase `1.5` (`T-5`) + `2.4` (`T-8` if not cut) + `Q10` (`ADR-004`) confirmed
+- **Prerequisites:** Sub-Phase `1.5` (`T-5`) + `2.3` (`T-7` if not cut) + `Q10` (`ADR-004`) confirmed
 - **Connected Docs:**
   - [PLAN.md `T-9`](PLAN.md#t-9-redis-cache-aside-for-redirects--graceful-postgres-fallback)
   - [SPEC.md `FR-5`](SPEC.md#fr-5-redirect-resolution-get-code-default--confirm-302-in-q9-and-cache-aside-in-q10), [`FR-4`](SPEC.md#fr-4-link-expiration-cut-order-2--should), [`NFR-1`, `NFR-4`, `NFR-5`](SPEC.md#5-non-functional-requirements)
@@ -302,18 +288,18 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   - [ADR-003](decisions/ADR-003-http-302-redirect-status.md), [ADR-004](decisions/ADR-004-cache-aside-redis-with-postgres-fallback.md)
 - **Execution Steps (TDD-First):**
   1. **Tests first (`tests/unit/test_cache_ttl.py`, `tests/integration/test_redirect_cache.py`):**
-     - Unit: TTL helper returns `CACHE_DEFAULT_TTL_SECONDS` when `expires_at is None`; *(if `2.4` was not cut)* caps at `int(remaining)` when expiring sooner and returns `None` (skip cache, still `302`) when `0 < remaining < 1.0s` (**never truncates to `410`**).
+     - Unit: TTL helper returns `CACHE_DEFAULT_TTL_SECONDS` when `expires_at is None`; *(if `2.3` was not cut)* caps at `int(remaining)` when expiring sooner and returns `None` (skip cache, still `302`) when `0 < remaining < 1.0s` (**never truncates to `410`**).
      - Integration (ensure `tests/conftest.py` uses `with TestClient(app) as client:` so `lifespan` runs, and flushes isolated `TEST_REDIS_URL` `/1` per test):
        - Miss → queries Postgres, returns `302`, populates `link:{code}` in Redis.
        - Hit → returns `302` with **zero SQL queries** (proven deterministically with SQLAlchemy `before_cursor_execute` counter!).
-       - *(Skip if `2.4` was cut)* Expiring link → Redis `TTL link:{code}` `<= remaining_seconds`; expired cached entry returns `410` and deletes stale key.
+       - *(Skip if `2.3` was cut)* Expiring link → Redis `TTL link:{code}` `<= remaining_seconds`; expired cached entry returns `410` and deletes stale key.
        - Redis outage (injected failing Redis client raising `RedisError`) → logs structured warning (`redis_cache_unavailable`), falls back to Postgres, and still returns `302`.
   2. **Implement:**
      - Create `db/redis.py` (`create_redis_client` supporting both `redis://` and `rediss://`, `socket_connect_timeout=0.5`, `socket_timeout=0.5`, `get_redis`, `ping_redis`).
      - Update `services/links.py` (`resolve_link`) with cache-aside lookup, defense-in-depth `expires_at` check on hit, sub-second-safe TTL write, and explicit `RedisError` fallback logging.
      - Wire Redis client lifecycle in `main.py` `lifespan` (**do not** eagerly `ping()` and fail startup if Redis is temporarily down—keep startup resilient per `NFR-4`).
   3. **Verify, Review, Handoff & Commit:** Run full checks + manual Redis check (`docker compose exec redis redis-cli KEYS 'link:*'`); update docs; commit `feat(cache): add Redis cache-aside redirects with Postgres fallback (T-9, FR-5, NFR-1, NFR-4)`.
-- **Exit Gate:** Zero-SQL cache-hit test, sub-second TTL test (if `2.4` included), and Redis-down fallback test all green.
+- **Exit Gate:** Zero-SQL cache-hit test, sub-second TTL test (if `2.3` included), and Redis-down fallback test all green.
 
 ### Sub-Phase 3.2: Atomic Redis Sliding-Window Rate Limiter (`T-10`)
 - **Task & Requirements:** `T-10` (`FR-8`)
@@ -381,16 +367,16 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   - [ADR-004](decisions/ADR-004-cache-aside-redis-with-postgres-fallback.md), [ADR-006](decisions/ADR-006-api-key-auth-and-anonymous-web-form.md)
 - **Execution Steps (TDD-First):**
   1. **Tests first (`tests/integration/test_link_management.py`):**
-     - `GET /api/links/{code}`: `200` for owner *(if `2.4` was not cut, include expired links returning `200` with `is_expired: true` — **never `410`**)*, `401` unauthenticated, `403 FORBIDDEN` for another key or anonymous link, `404 LINK_NOT_FOUND` for unknown/wrong-case code, rate-limit headers & `429` enforced.
-     - `DELETE /api/links/{code}`: prime Redis cache via `GET /{code}` first, then `DELETE` → `204 No Content`, row removed from Postgres, `link:{code}` deleted from Redis, immediate `GET /{code}` returns `404` (**proving zero stale cache drift!**); *(if `2.4` was not cut)* works on expired links; `401`/`403`/`404`/`429` enforced; if Redis is down during `DELETE`, still returns `204` and logs warning.
+     - `GET /api/links/{code}`: `200` for owner *(if `2.3` was not cut, include expired links returning `200` with `is_expired: true` — **never `410`**)*, `401` unauthenticated, `403 FORBIDDEN` for another key or anonymous link, `404 LINK_NOT_FOUND` for unknown/wrong-case code, rate-limit headers & `429` enforced.
+     - `DELETE /api/links/{code}`: prime Redis cache via `GET /{code}` first, then `DELETE` → `204 No Content`, row removed from Postgres, `link:{code}` deleted from Redis, immediate `GET /{code}` returns `404` (**proving zero stale cache drift!**); *(if `2.3` was not cut)* works on expired links; `401`/`403`/`404`/`429` enforced; if Redis is down during `DELETE`, still returns `204` and logs warning.
   2. **Implement:** Add `get_link()` and `delete_link()` (distinct from `resolve_link()` so expired links don't trigger `410`) in `services/links.py`, and wire `GET`/`DELETE /api/links/{code}` in `api/routes/links.py` using `get_required_api_key` + rate-limit dependency.
   3. **Verify, Review, Handoff & Commit:** Run full checks; update docs; commit `feat(links): add authenticated GET and DELETE /api/links/{code} with cache eviction (T-12, FR-6)`.
-- **Exit Gate:** Ownership checks, expired-link management behavior (if `2.4` included), rate limits, and cache-invalidation proof all green.
+- **Exit Gate:** Ownership checks, expired-link management behavior (if `2.3` included), rate limits, and cache-invalidation proof all green.
 
 ### Sub-Phase 4.3: Plain HTML + Vanilla JS Web Page (`T-13`)
 - **Task & Requirements:** `T-13` (`FR-9`)
 - **Priority:** Core (Never Cut) | **Branch:** `feat/t-13-web-ui`
-- **Prerequisites:** Sub-Phases `1.5`, `2.1`, `3.2` (and `2.3`/`2.4` if included) + `Q4` (`ADR-006`) confirmed
+- **Prerequisites:** Sub-Phases `1.5`, `2.1`, `3.2` (and `2.2`/`2.3` if included) + `Q4` (`ADR-006`) confirmed
 - **Connected Docs:**
   - [PLAN.md `T-13`](PLAN.md#t-13-plain-html--vanilla-js-web-page-get-)
   - [SPEC.md `FR-9` (AC-9.1–AC-9.4)](SPEC.md#fr-9-simple-web-page-frontend-get-)
@@ -398,13 +384,13 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   - [ADR-006](decisions/ADR-006-api-key-auth-and-anonymous-web-form.md), [ADR-007](decisions/ADR-007-plain-html-js-frontend.md)
 - **Execution Steps (TDD-First):**
   1. **Tests first (`tests/integration/test_web_ui.py`):**
-     - `GET /` returns `200 OK` (`text/html`), includes form controls (`target_url`, plus optional `custom_alias` if `2.3` was not cut and optional `datetime-local` expiration if `2.4` was not cut), submit button, result/copy elements, link to `/docs`, and portfolio-demo notice.
+     - `GET /` returns `200 OK` (`text/html`), includes form controls (`target_url`, plus optional `custom_alias` if `2.2` was not cut and optional `datetime-local` expiration if `2.3` was not cut), submit button, result/copy elements, link to `/docs`, and portfolio-demo notice.
      - Static check / test confirming `index.html` contains zero occurrences of `innerHTML` (forbid literal substring everywhere in `index.html`) and zero external JS frameworks.
   2. **Implement:**
      - Create `src/url_shortener/static/index.html` (remove `.gitkeep`): clean responsive CSS + vanilla JS that:
        - Disables the submit button while `fetch("/api/links", ...)` is in flight (double-submit guard).
-       - Omits empty `custom_alias` / `expires_at` keys from the JSON payload (never sends `""`; omit those inputs if `2.3`/`2.4` were cut).
-       - *(If `2.4` was not cut)* Converts `<input type="datetime-local">` values to UTC ISO-8601 via `new Date(val).toISOString()` before POSTing.
+       - Omits empty `custom_alias` / `expires_at` keys from the JSON payload (never sends `""`; omit those inputs if `2.2`/`2.3` were cut).
+       - *(If `2.3` was not cut)* Converts `<input type="datetime-local">` values to UTC ISO-8601 via `new Date(val).toISOString()` before POSTing.
        - Renders results and API `error.message` exclusively via `.textContent` (zero `innerHTML` XSS risk).
        - Copies `short_url` via `navigator.clipboard.writeText(...)` with clear visual confirmation.
      - Add `api/routes/web.py` (`GET /`), resolving `index.html` via package-relative `Path(__file__).resolve().parents[2] / "static" / "index.html"` (never CWD-relative paths), and mount in `main.py` **before** `redirect.router`.
@@ -457,15 +443,29 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
 
 ---
 
-## Phase 6: Production Deployment & Portfolio Showcase
+## Phase 6: Post-Development Deployment & Portfolio Showcase
 
-> **Milestone 6 (Day 6–7) — Core (Never Cut).**
-> **Goal:** Ship a live, publicly reachable HTTPS deployment backed by managed Postgres + Redis, verify every user journey live, and publish a recruiter-ready `README.md`.
+> **Milestone 6 (Post-Development) — Core (Never Cut).**
+> **Goal:** After all v1 application specs (`T-1`..`T-14`) are implemented and verified locally + in CI, select the hosting platform (`Q2` / `ADR-008`), ship a live HTTPS deployment backed by managed Postgres + Redis, verify every user journey live, and publish a recruiter-ready `README.md`.
 
-### Sub-Phase 6.1: Provision Managed Services & Deploy Container (`T-15` — Part A)
+### Sub-Phase 6.1: Hosting Platform Selection & Plan Verification (`Q2` / `ADR-008`)
+- **Task & Requirements:** Decision Gate for `T-15` (`NFR-7`)
+- **Priority:** Core (Never Cut)
+- **Prerequisites:** Phase 5 (`T-14`) complete (all v1 specs implemented & green in CI)
+- **Connected Docs:**
+  - [ADR-008 (Hosting Platform Selection)](decisions/ADR-008-hosting-platform-selection.md)
+  - [SPEC.md §8 (`Q2`)](SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks), [PROBLEM.md §8 (Risks)](PROBLEM.md#8-risks--mitigations)
+  - [PROMPTS.md §4b (Research / Spike)](PROMPTS.md#4b-research--spike-without-changing-files-use-for-q1q2unknowns)
+- **What to Do:**
+  1. Review the documented plan options in [ADR-008](decisions/ADR-008-hosting-platform-selection.md) (Render + Neon + Upstash vs Fly.io + Neon + Upstash vs Railway vs Render all-in-one).
+  2. Confirm Docker deployment support, persistent Postgres, Redis TLS (`rediss://`) support, reverse-proxy `X-Forwarded-For` hop count (`TRUSTED_PROXY_HOPS`), and cold-start/budget limits.
+  3. Record your final choice in [ADR-008](decisions/ADR-008-hosting-platform-selection.md) (`Status: Accepted`) and mark `Q2` resolved in [SPEC.md §8](SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks).
+- **Exit Gate:** Hosting platform is `Accepted` in `ADR-008` with concrete env/TLS/proxy settings ready for `T-15`.
+
+### Sub-Phase 6.2: Provision Managed Services & Deploy Container (`T-15` — Part A)
 - **Task & Requirements:** `T-15` (`NFR-7`, `NFR-8`)
 - **Priority:** Core (Never Cut) | **Branch:** `ops/t-15-deployment` (if adding platform config file)
-- **Prerequisites:** Sub-Phase `5.2` (`T-14`) + Sub-Phase `2.2` (`ADR-008` `Accepted`)
+- **Prerequisites:** Sub-Phase `5.2` (`T-14`) + Sub-Phase `6.1` (`ADR-008` `Accepted`)
 - **Connected Docs:**
   - [PLAN.md `T-15`](PLAN.md#t-15-production-deployment--live-smoke-test)
   - [ARCHITECTURE.md §8 (Prod Env Vars)](ARCHITECTURE.md#8-configuration--environment-variables), [§10.3 (Production Hosting)](ARCHITECTURE.md#103-production-hosting-pending-adr-008)
@@ -483,7 +483,7 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   4. Deploy from `main` and verify startup logs show clean migration + Uvicorn startup with zero errors.
 - **Exit Gate:** Public HTTPS domain responds `200` on `GET /health` with `{"status": "ok", "checks": {"postgres": "up", "redis": "up"}}`.
 
-### Sub-Phase 6.2: Live Production Smoke Test (`T-15` — Part B)
+### Sub-Phase 6.3: Live Production Smoke Test (`T-15` — Part B)
 - **Task & Requirements:** `T-15` ([PROBLEM.md §6 Definition of Done](PROBLEM.md#6-success-metrics--definition-of-done-mvp))
 - **Priority:** Core (Never Cut)
 - **Connected Docs:**
@@ -499,10 +499,10 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
   6. Revoke the temporary smoke-test key (`revoke-key`) if not needed.
 - **Exit Gate:** All live smoke checks pass and are logged in `PROGRESS.md`; `T-15` marked done in `PLAN.md`.
 
-### Sub-Phase 6.3: Portfolio-Grade `README.md` & Final Cleanup (`T-16`)
+### Sub-Phase 6.4: Portfolio-Grade `README.md` & Final Cleanup (`T-16`)
 - **Task & Requirements:** `T-16` ([BRIEF.md §11](BRIEF.md#11-resume-and-github-deliverables), [PROBLEM.md §6](PROBLEM.md#6-success-metrics--definition-of-done-mvp))
 - **Priority:** Core (Never Cut) | **Branch:** `docs/t-16-portfolio-readme`
-- **Prerequisites:** Sub-Phase `6.2` (`T-15` live and verified)
+- **Prerequisites:** Sub-Phase `6.3` (`T-15` live and verified)
 - **Connected Docs:**
   - [PLAN.md `T-16`](PLAN.md#t-16-portfolio-grade-readmemd--final-cleanup)
   - [BRIEF.md §11 (Resume & GitHub Deliverables)](BRIEF.md#11-resume-and-github-deliverables)
@@ -555,9 +555,8 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
 | **1.4** | `T-4` | `NFR-5`, `NFR-6` | `SPEC.md §6`, `ARCHITECTURE.md §4.1–§4.4, §9` | `ADR-001`, `ADR-002` | Never Cut |
 | **1.5** | `T-5` | `FR-1`, `FR-5` | `SPEC.md FR-1, FR-5`, `ARCHITECTURE.md §3.3, §4.3, §5.2` | `ADR-002`, `ADR-003` | Never Cut |
 | **2.1** | `T-6` | `FR-2`, `NFR-2` | `SPEC.md FR-2`, `ARCHITECTURE.md §7` | — | Never Cut |
-| **2.2** | Spike | `Q2`, `NFR-7` | `SPEC.md §8`, `PROBLEM.md §8`, `ARCHITECTURE.md §10.3` | `ADR-008` | Never Cut |
-| **2.3** | `T-7` | `FR-3`, `NFR-5` | `SPEC.md FR-3`, `ARCHITECTURE.md §4.3, §5.3` | `ADR-002` | **Cut #3** |
-| **2.4** | `T-8` | `FR-4`, `NFR-5` | `SPEC.md FR-4`, `ARCHITECTURE.md §5.1–§5.2` | `ADR-003` | **Cut #2** |
+| **2.2** | `T-7` | `FR-3`, `NFR-5` | `SPEC.md FR-3`, `ARCHITECTURE.md §4.3, §5.3` | `ADR-002` | **Cut #3** |
+| **2.3** | `T-8` | `FR-4`, `NFR-5` | `SPEC.md FR-4`, `ARCHITECTURE.md §5.1–§5.2` | `ADR-003` | **Cut #2** |
 | **3.1** | `T-9` | `FR-5`, `FR-4`, `NFR-1`, `NFR-4`, `NFR-5` | `SPEC.md FR-5, FR-4`, `ARCHITECTURE.md §3.2, §6.1` | `ADR-003`, `ADR-004` | Never Cut |
 | **3.2** | `T-10` | `FR-8` | `SPEC.md FR-8`, `ARCHITECTURE.md §6.2` | `ADR-005` | Never Cut |
 | **3.3** | Audit | M1–M3 coverage | `PROMPTS.md §5`, `PLAN.md §Traceability` | — | Never Cut |
@@ -566,9 +565,10 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
 | **4.3** | `T-13` | `FR-9`, `Q4` | `SPEC.md FR-9, §8`, `ARCHITECTURE.md §5.2, §7` | `ADR-006`, `ADR-007` | Never Cut |
 | **5.1** | `T-14` | `FR-10`, `NFR-4` | `SPEC.md FR-10`, `ARCHITECTURE.md §5.1–§5.2` | `ADR-004` | Never Cut |
 | **5.2** | `T-14` | `NFR-1`..`NFR-8` | `PROMPTS.md §5, §9`, `PLAN.md §Traceability` | All | Never Cut |
-| **6.1** | `T-15` | `NFR-7`, `NFR-8` | `ARCHITECTURE.md §8, §10.3` | `ADR-008` | Never Cut |
-| **6.2** | `T-15` | MVP DoD | `PROBLEM.md §6`, `PROMPTS.md §9` | `ADR-008` | Never Cut |
-| **6.3** | `T-16` | Portfolio DoD | `BRIEF.md §11`, `PROBLEM.md §6`, `README.md` | All | Never Cut |
+| **6.1** | Gate | `Q2`, `NFR-7` | `SPEC.md §8`, `PROBLEM.md §8`, `ARCHITECTURE.md §10.3` | `ADR-008` | Never Cut |
+| **6.2** | `T-15` | `NFR-7`, `NFR-8` | `ARCHITECTURE.md §8, §10.3` | `ADR-008` | Never Cut |
+| **6.3** | `T-15` | MVP DoD | `PROBLEM.md §6`, `PROMPTS.md §9` | `ADR-008` | Never Cut |
+| **6.4** | `T-16` | Portfolio DoD | `BRIEF.md §11`, `PROBLEM.md §6`, `README.md` | All | Never Cut |
 | **7.1** | `T-17` | `STRETCH-1`, `Q8` | `SPEC.md §2`, `PLAN.md T-17` | Future `ADR-009` | **Cut #1** |
 | **7.2** | `T-17` | `STRETCH-2`, `Q8` | `SPEC.md §2`, `PLAN.md T-17` | — | **Cut #1** |
 
@@ -579,7 +579,7 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
 If the 1-week schedule tightens, follow [PROBLEM.md §5](PROBLEM.md#5-binding-cut-order-if-one-week-schedule-runs-tight) strictly rather than shipping half-tested code:
 
 1. **Skip Phase 7 (`7.1`–`7.2` / `T-17`)** first — stretch goals never delay MVP deployment.
-2. **Skip Sub-Phase `2.4` (`T-8` / `FR-4`)** second — keep `expires_at` nullable column in `0001_initial_schema.py` (zero migration churn), omit expiration input from `CreateLinkRequest` and `index.html`.
-3. **Skip Sub-Phase `2.3` (`T-7` / `FR-3`)** third — keep `RESERVED_WORDS` check on auto-generated codes, omit `custom_alias` from `CreateLinkRequest` and `index.html`.
+2. **Skip Sub-Phase `2.3` (`T-8` / `FR-4`)** second — keep `expires_at` nullable column in `0001_initial_schema.py` (zero migration churn), omit expiration input from `CreateLinkRequest` and `index.html`.
+3. **Skip Sub-Phase `2.2` (`T-7` / `FR-3`)** third — keep `RESERVED_WORDS` check on auto-generated codes, omit `custom_alias` from `CreateLinkRequest` and `index.html`.
 4. **Skip `DELETE` in Sub-Phase `4.2` (`T-12` / `FR-6`)** fourth (and `GET /api/links/{code}` only if still short on time).
 5. **Whenever you cut a sub-phase:** mark it `Skipped (Cut Order)` in [PLAN.md](PLAN.md) and [PROGRESS.md](PROGRESS.md) and ensure [README.md](../README.md) never claims a cut feature is built.

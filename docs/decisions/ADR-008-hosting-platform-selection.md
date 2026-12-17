@@ -1,7 +1,7 @@
 # ADR-008: Production Hosting Platform Selection
 
 - **Date:** 2026-12-15
-- **Status:** Open — Owner Must Evaluate by Milestone 2 / Day 2 and Confirm Before `T-15` ([SPEC.md Q2](../SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks))
+- **Status:** Open — Deferred to Post-Development Phase 6 (`Sub-Phase 6.1` / before `T-15`) per owner ([SPEC.md Q2](../SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks))
 
 ## Context
 
@@ -31,11 +31,12 @@ Hosting limits (free-tier spin-down sleep, free Postgres expiration after 30 day
 
 ## Decision
 
-**Pending owner selection (Q2).**
+**2026 Plan Notes (Verified during Phase 2 spike):**
+- **Render + Neon + Upstash (`$0/mo` persistent option):** Render's own free Postgres expires after 30 days and free Key Value (25 MB) is non-persistent, whereas pairing a Render free Docker web service (~30–50s cold start after 15m idle) with **Neon** free Postgres (1 GB, 100 CU-hours/mo) + **Upstash** free Redis (500k cmds/mo, 256 MB, `rediss://`) avoids the 30-day DB wipe at `$0`.
+- **Fly.io + Neon + Upstash:** Fly.io includes a `$5/mo` personal resource allowance (shared-CPU 256MB ~$2.19/mo, fast ~1–2s wake, shared IPv4 free; requires card on file).
+- **Railway:** Free plan gives `$1/mo` credit; Hobby is `$5/mo` base credit, though always-on App + Postgres + Redis typically reaches `$10–$25/mo` unless sleep-on-idle is configured.
 
-**Recommended evaluation before T-15:**
-- If budget is **\$0 strictly** and long-lived demo matters: **Render (or Fly.io) web container + Neon free PostgreSQL + Upstash free Redis** (avoids Render's expiring free Postgres while keeping \$0 cost).
-- If **\$5/month hobby budget** is acceptable for fastest zero-friction setup: **Railway** (all three services in one dashboard, no cold-start delay).
+**Pending owner selection in Post-Development Phase 6 (`Sub-Phase 6.1` / `Q2`).**
 
 Once chosen, update this ADR's Status to `Accepted`, record the exact plan limits/expiry dates here, and add the deployment config (`render.yaml`, `fly.toml`, or Railway instructions) in `T-15`.
 
