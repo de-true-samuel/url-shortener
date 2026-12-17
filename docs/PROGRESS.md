@@ -6,6 +6,11 @@
 
 ## Done
 
+- **Phase 3 (`T-9` Complete — Sub-Phase `3.1`):**
+  - **Task T-9 Complete (Sub-Phase `3.1`):**
+    - Created `db/redis.py` (`create_redis_client` with `redis://`/`rediss://` TLS and `0.5s` timeouts without startup `ping()`, `get_redis`, `ping_redis`), shared `api/dependencies.py` (`get_app_settings`), and wired `redis_client` lifecycle in `main.py` `lifespan`.
+    - Implemented Redis cache-aside (`link:{code}` JSON payload, `compute_cache_ttl_seconds()` sub-second-safe TTL capping, defense-in-depth `expires_at` eviction on hit, and explicit `redis_cache_unavailable` warning + Postgres fallback on `RedisError`) in `services/links.py` & `api/routes/redirect.py`.
+    - Updated `alembic/env.py` (`disable_existing_loggers=False`) and `core/logging.py` (preserve existing root handlers), added isolated `clean_redis` (`/1`) in `tests/conftest.py`, and added `tests/unit/test_cache_ttl.py` + `tests/integration/test_redirect_cache.py` (144 tests passing, deterministic zero-SQL hit test included).
 - **Phase 0–3 Planning & Coordination Docs Complete:**
   - Created `AGENTS.md` (permanent agent rules, exact `uv` commands, conventions, DoD).
   - Created `docs/README.md`, `docs/BRIEF.md`, `docs/PROBLEM.md`, `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/PLAN.md`, `docs/IMPLEMENTATION_GUIDE.md`, `docs/TECH_STACK_AND_SETUP.md`, `docs/PROGRESS.md`, `docs/LEARNING.md`, `docs/PROMPTS.md`.
@@ -51,7 +56,7 @@
 
 ## In Progress
 
-- Phase 2 complete (`T-6`–`T-8` merged); ready to start **Phase 3, Sub-Phase `3.1` (`T-9`: Redis Cache-Aside)**.
+- Phase 3 in progress — Sub-Phase `3.1` (`T-9`) complete; next is **Sub-Phase `3.2` (`T-10`: Atomic Redis Sliding-Window Rate Limiter)** followed by **Sub-Phase `3.3` (Mid-Build Traceability Audit)**.
 
 ## Decisions Made
 
@@ -74,7 +79,7 @@
 
 ## Next Steps
 
-1. **Start Phase 3 (`T-9` & `T-10`):** Implement Redis cache-aside for redirects (`T-9`, Sub-Phase `3.1`, including TTL capping for `expires_at` and graceful Postgres fallback) and Redis sliding-window rate limiting (`T-10`, Sub-Phase `3.2`).
+1. **Execute `T-10` & Sub-Phase `3.3` (Phase 3):** Implement Redis ZSET sliding-window rate limiting (`T-10`, Sub-Phase `3.2`) and run the Milestone 3 mid-build traceability audit (`Sub-Phase 3.3`), then commit & push Phase 3 to `origin/main`.
 2. **Execute Phases 4–5 (`T-11`..`T-14`):** Implement API-key auth, link management, web UI, and deep `/health` & audit before Phase 6 (`Q2` hosting decision & deployment).
 
 ## Gotchas for Next Session
