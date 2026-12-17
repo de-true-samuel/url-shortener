@@ -38,7 +38,7 @@ If time runs short, skip tasks strictly in this order:
 
 ### Milestone 2: Validation, Aliases & Expiration
 - [x] **T-6:** Strict URL validation, SSRF/private-IP blocking, and redirect-loop prevention (`FR-2`, `NFR-2`)
-- [ ] **T-7:** Custom aliases and reserved-word protection (`FR-3`, `NFR-5`) *(Cut Order #3)*
+- [x] **T-7:** Custom aliases and reserved-word protection (`FR-3`, `NFR-5`) *(Cut Order #3)*
 - [ ] **T-8:** Link expiration (`expires_at`, UTC enforcement, `410 Gone`) (`FR-4`, `NFR-5`) *(Cut Order #2)*
 
 ### Milestone 3: Redis Caching & Rate Limiting
@@ -335,7 +335,7 @@ Update this table at the end of every task. Run the Requirements Audit prompt (`
 | --- | --- | --- | --- | --- | --- |
 | **FR-1** | Create short link (auto-generated Base62) | T-5 | `services/links.py`, `services/short_code.py`, `api/routes/links.py` | `tests/unit/test_short_code.py`, `tests/integration/test_links_core.py` | ✅ Done |
 | **FR-2** | Strict URL validation & abuse/SSRF/loop prevention | T-6 | `core/security.py`, `services/links.py` | `tests/unit/test_url_validation.py`, `tests/integration/test_url_validation_api.py` | ✅ Done |
-| **FR-3** | Custom aliases & reserved words *(Cut #3)* | T-7 | `services/short_code.py`, `services/links.py`, `schemas/link.py` | `tests/unit/test_short_code.py`, `tests/integration/test_custom_aliases.py` | ⬜ Pending |
+| **FR-3** | Custom aliases & reserved words *(Cut #3)* | T-7 | `services/short_code.py`, `services/links.py`, `schemas/link.py` | `tests/unit/test_short_code.py`, `tests/integration/test_custom_aliases.py` | ✅ Done |
 | **FR-4** | Link expiration (`expires_at`, `410 Gone`) *(Cut #2)* | T-8, T-9 | `schemas/link.py`, `services/links.py`, `api/routes/redirect.py` | `tests/integration/test_expiration.py`, `tests/integration/test_redirect_cache.py` | ⬜ Pending |
 | **FR-5** | Redirect `GET /{code}` (`302`, cache-aside, fallback) | T-5, T-9 | `api/routes/redirect.py`, `services/links.py`, `db/redis.py` | `tests/integration/test_links_core.py`, `tests/integration/test_redirect_cache.py` | 🔧 Partial (`T-5` DB redirect done; Redis cache in `T-9`) |
 | **FR-6** | `GET` & `DELETE /api/links/{code}` + ownership + eviction *(Cut #4)* | T-12 | `api/routes/links.py`, `services/links.py` | `tests/integration/test_link_management.py` | ⬜ Pending |

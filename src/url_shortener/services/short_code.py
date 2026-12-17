@@ -1,8 +1,13 @@
-"""Base62 short-code encoding/decoding and reserved-word checks (T-5, FR-1)."""
+"""Base62 short-code encoding/decoding, reserved words, and alias validation (T-5, T-7)."""
+
+import re
+
+from url_shortener.core.errors import AppError
 
 BASE62_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 _BASE = len(BASE62_ALPHABET)
 _CHAR_TO_VAL = {char: idx for idx, char in enumerate(BASE62_ALPHABET)}
+_CUSTOM_ALIAS_RE = re.compile(r"^[A-Za-z0-9_-]{3,32}$", re.ASCII)
 
 RESERVED_WORDS: frozenset[str] = frozenset(
     {
@@ -52,3 +57,20 @@ def decode_base62(code: str) -> int:
 def is_reserved_code(code: str) -> bool:
     """Return True if code collides case-insensitively with a reserved route word."""
     return code.lower() in RESERVED_WORDS
+
+
+def validate_custom_alias(alias: str) -> str:
+    """Validate custom_alias: reserved words first (422), then 3-32 char ASCII pattern (422)."""
+    if is_reserved_code(alias):
+        raise AppError(
+            status_code=422,
+            code="RESERVED_ALIAS",
+            message=f"Custom alias '{alias}' is a reserved word.",
+        )
+    if not _CUSTOM_ALIAS_RE.fullmatch(alias):
+        raise AppError(
+            status_code=422,
+            code="INVALID_ALIAS",
+            message="Custom alias must be 3-32 characters using A-Z, a-z, 0-9, '-' or '_'.",
+        )
+    return alias

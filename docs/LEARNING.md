@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-7: Custom Aliases & Reserved-Word Protection
+
+- **Learned:** Checking `RESERVED_WORDS` before the `[A-Za-z0-9_-]{3,32}` regex ensures dotted route files like `openapi.json` and `favicon.ico` return `RESERVED_ALIAS` rather than `INVALID_ALIAS`, while extracting `_try_insert_link()` keeps both alias and Base62 paths sharing one savepoint helper.
+- **Mistake / Surprise:** Even when a custom alias uses `nextval()` for its row ID, testing Base62 sequence collision skipping cleanly simply means claiming `"4c93"` (the 2nd ID) first so the very next auto-generated call hits `1_000_001` (`"4c93"`), hits the savepoint conflict, and skips to `"4c94"`.
+- **Next time:** Always test sequence-vs-alias collision paths explicitly in integration tests against real PostgreSQL constraints.
+
 ## 2026-12-17 — Task T-6: Strict URL Validation, SSRF & Loop Prevention
 
 - **Learned:** Unwrapping IPv4-mapped IPv6 (`ip.ipv4_mapped`), stripping trailing dots on hostnames (`localhost.`), and catching `ValueError` on `urlsplit`/`.port` eliminates sneaky SSRF bypasses and 500 crashes from malformed ports or brackets.

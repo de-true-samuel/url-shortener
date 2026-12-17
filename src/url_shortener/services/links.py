@@ -11,7 +11,11 @@ from url_shortener.core.logging import get_logger
 from url_shortener.core.security import validate_target_url
 from url_shortener.db.models import Link
 from url_shortener.schemas.link import LinkResponse
-from url_shortener.services.short_code import encode_base62, is_reserved_code
+from url_shortener.services.short_code import (
+    encode_base62,
+    is_reserved_code,
+    validate_custom_alias,
+)
 
 logger = get_logger("url_shortener.services.links")
 
@@ -38,16 +42,50 @@ def _to_link_response(link: Link, base_url: str) -> LinkResponse:
     )
 
 
+def _next_link_id(db: Session) -> int:
+    return int(
+        db.execute(text("SELECT nextval(pg_get_serial_sequence('links', 'id'))")).scalar_one()
+    )
+
+
+def _try_insert_link(
+    db: Session,
+    *,
+    link_id: int,
+    code: str,
+    target_url: str,
+    api_key_id: int | None,
+) -> Link | None:
+    """Attempt a savepoint-guarded insert; return None on IntegrityError."""
+    link = Link(
+        id=link_id,
+        code=code,
+        target_url=target_url,
+        api_key_id=api_key_id,
+    )
+    try:
+        with db.begin_nested():
+            db.add(link)
+            db.flush()
+    except IntegrityError:
+        return None
+
+    db.commit()
+    db.refresh(link)
+    return link
+
+
 def create_link(
     db: Session,
     *,
     target_url: str,
     base_url: str,
+    custom_alias: str | None = None,
     max_url_length: int = 2048,
     block_private_ips: bool = True,
     api_key_id: int | None = None,
 ) -> LinkResponse:
-    """Create a short link using atomic sequence allocation and Base62 encoding."""
+    """Create a short link via custom alias or atomic Base62 sequence allocation."""
     cleaned_url = validate_target_url(
         target_url,
         base_url=base_url,
@@ -55,31 +93,39 @@ def create_link(
         block_private_ips=block_private_ips,
     )
 
-    for _ in range(MAX_CODE_GENERATION_ATTEMPTS):
-        link_id = int(
-            db.execute(text("SELECT nextval(pg_get_serial_sequence('links', 'id'))")).scalar_one()
+    if custom_alias is not None:
+        validated_alias = validate_custom_alias(custom_alias)
+        inserted = _try_insert_link(
+            db,
+            link_id=_next_link_id(db),
+            code=validated_alias,
+            target_url=cleaned_url,
+            api_key_id=api_key_id,
         )
+        if inserted is None:
+            db.rollback()
+            raise AppError(
+                status_code=409,
+                code="ALIAS_ALREADY_TAKEN",
+                message=f"Custom alias '{validated_alias}' is already taken.",
+            )
+        return _to_link_response(inserted, base_url)
+
+    for _ in range(MAX_CODE_GENERATION_ATTEMPTS):
+        link_id = _next_link_id(db)
         code = encode_base62(link_id)
         if is_reserved_code(code):
             continue
 
-        link = Link(
-            id=link_id,
+        inserted = _try_insert_link(
+            db,
+            link_id=link_id,
             code=code,
             target_url=cleaned_url,
             api_key_id=api_key_id,
         )
-        try:
-            with db.begin_nested():
-                db.add(link)
-                db.flush()
-        except IntegrityError:
-            # A prior custom alias already claimed this Base62 code; draw next sequence ID.
-            continue
-
-        db.commit()
-        db.refresh(link)
-        return _to_link_response(link, base_url)
+        if inserted is not None:
+            return _to_link_response(inserted, base_url)
 
     logger.error("Exhausted %d attempts generating unique short code", MAX_CODE_GENERATION_ATTEMPTS)
     raise AppError(

@@ -11,6 +11,7 @@ class CreateLinkRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     target_url: str
+    custom_alias: str | None = None
 
 
 class LinkResponse(BaseModel):
