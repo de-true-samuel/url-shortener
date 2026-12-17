@@ -6,7 +6,11 @@
 
 ## Done
 
-- **Phase 4 (`T-11`, `T-12` Complete — Sub-Phases `4.1` & `4.2`):**
+- **Phase 4 / Milestone 4 Complete (2026-12-17 — `T-11`..`T-13`):**
+  - **Task T-13 Complete (Sub-Phase `4.3`):**
+    - Created self-contained `src/url_shortener/static/index.html` (removed `.gitkeep`) with responsive CSS, vanilla JS `fetch("/api/links")`, double-submit button lock, empty optional field omission, `datetime-local` → UTC ISO-8601 (`toISOString()`), `.textContent`-only rendering (zero `innerHTML`), clipboard Copy confirmation, `/docs` link, and portfolio-demo notice.
+    - Created `api/routes/web.py` (`GET /` via `FileResponse` resolved relative to package path) and mounted `web_router` before `redirect_router` in `main.py`.
+    - Added `tests/integration/test_web_ui.py` (169 total tests passing alongside `ruff` and `mypy`).
   - **Task T-12 Complete (Sub-Phase `4.2`):**
     - Added `enforce_authenticated_rate_limit()` in `api/dependencies.py`, `_get_owned_link()`, `get_link()`, and `delete_link()` in `services/links.py`, and `GET /api/links/{code}` + `DELETE /api/links/{code}` (`204 No Content`) in `api/routes/links.py`.
     - Verified ownership enforcement (`401`/`403`/`404`), expired link management (`200` `is_expired=true` on GET; `204` on DELETE), Redis `link:{code}` eviction preventing stale redirects, per-key `429` enforcement, and resilient `204` DB deletion during Redis outages in `tests/integration/test_link_management.py` (167 tests passing).
@@ -72,7 +76,7 @@
 
 ## In Progress
 
-- Phase 4 in progress — Sub-Phases `4.1` (`T-11`) & `4.2` (`T-12`) complete; next is **Sub-Phase `4.3` (`T-13`: Plain HTML + Vanilla JS Web Page `GET /`)**.
+- Phase 4 complete (`T-11`–`T-13` merged); ready to start **Phase 5 (`T-14`: Deep `/health` Probes, OpenAPI Security Polish & Requirements Audit)**.
 
 ## Decisions Made
 
@@ -95,8 +99,8 @@
 
 ## Next Steps
 
-1. **Finish Phase 4 (`T-13`, Sub-Phase `4.3`):** Build the plain HTML + vanilla JS frontend at `GET /` (`static/index.html`, `api/routes/web.py`), verify browser flow manually, then commit & push Phase 4 to `origin/main`.
-2. **Execute Phase 5 (`T-14`) & Phase 6 (`T-15`..`T-17`):** Deep `/health` probes + OpenAPI polish (`T-14`) before Phase 6 (`Q2` hosting decision & deployment).
+1. **Start Phase 5 (`T-14`):** Implement deep Postgres/Redis `/health` probes (`ok`/`degraded`/`unhealthy`), OpenAPI polish (`Sub-Phase 5.1`), and full traceability audit + clean-room Docker verification (`Sub-Phase 5.2`).
+2. **Execute Phase 6 (`T-15`..`T-17`):** Resolve `Q2` hosting decision (`Sub-Phase 6.1`) and deploy live (`T-15`), update `README.md` (`T-16`), and finalize (`T-17`).
 
 ## Gotchas for Next Session
 
