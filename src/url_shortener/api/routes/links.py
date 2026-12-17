@@ -15,6 +15,7 @@ from url_shortener.core.config import Settings
 from url_shortener.db.models import ApiKey
 from url_shortener.db.redis import get_redis
 from url_shortener.db.session import get_db
+from url_shortener.schemas.error import ErrorResponse
 from url_shortener.schemas.link import CreateLinkRequest, LinkResponse
 from url_shortener.services.links import create_link, delete_link, get_link
 
@@ -25,6 +26,12 @@ router = APIRouter(prefix="/api/links", tags=["Links"])
     "",
     status_code=status.HTTP_201_CREATED,
     response_model=LinkResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_409_CONFLICT: {"model": ErrorResponse},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ErrorResponse},
+    },
 )
 def create_short_link(
     payload: CreateLinkRequest,
@@ -45,7 +52,17 @@ def create_short_link(
     )
 
 
-@router.get("/{code}", status_code=status.HTTP_200_OK, response_model=LinkResponse)
+@router.get(
+    "/{code}",
+    status_code=status.HTTP_200_OK,
+    response_model=LinkResponse,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_403_FORBIDDEN: {"model": ErrorResponse},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ErrorResponse},
+    },
+)
 def inspect_short_link(
     code: str,
     api_key: Annotated[ApiKey, Depends(enforce_authenticated_rate_limit)],
@@ -61,7 +78,16 @@ def inspect_short_link(
     )
 
 
-@router.delete("/{code}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{code}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {"model": ErrorResponse},
+        status.HTTP_403_FORBIDDEN: {"model": ErrorResponse},
+        status.HTTP_404_NOT_FOUND: {"model": ErrorResponse},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ErrorResponse},
+    },
+)
 def delete_short_link(
     code: str,
     api_key: Annotated[ApiKey, Depends(enforce_authenticated_rate_limit)],

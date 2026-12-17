@@ -51,7 +51,7 @@ If time runs short, skip tasks strictly in this order:
 - [x] **T-13:** Plain HTML + vanilla JS web page (`GET /`) (`FR-9`)
 
 ### Milestone 5: Hardening & Verification
-- [ ] **T-14:** Deep health check (`GET /health` Postgres + Redis probes), OpenAPI polish, and full integration/audit pass (`FR-10`, `NFR-1`..`NFR-8`)
+- [x] **T-14:** Deep health check (`GET /health` Postgres + Redis probes), OpenAPI polish, and full integration/audit pass (`FR-10`, `NFR-1`..`NFR-8`)
 
 ### Milestone 6: Deployment & Portfolio Deliverables
 - [ ] **T-15:** Production deployment (managed Postgres + Redis + HTTPS) and live smoke test (`NFR-7`, `NFR-8`)
@@ -342,12 +342,12 @@ Update this table at the end of every task. Run the Requirements Audit prompt (`
 | **FR-7** | Hashed `X-API-Key` auth + operator CLI | T-11 | `core/security.py`, `services/auth.py`, `api/dependencies.py`, `cli.py` | `tests/unit/test_api_key_security.py`, `tests/integration/test_auth.py` | ✅ Done |
 | **FR-8** | Redis sliding-window rate limiting (`429` + headers) | T-10, T-11, T-12 | `services/rate_limit.py`, `api/dependencies.py`, `api/routes/links.py`, `core/errors.py` | `tests/unit/test_client_ip.py`, `tests/integration/test_rate_limit.py`, `tests/integration/test_auth.py`, `tests/integration/test_link_management.py` | ✅ Done |
 | **FR-9** | Plain HTML + vanilla JS web page (`GET /`) | T-13 | `static/index.html`, `api/routes/web.py`, `main.py` | `tests/integration/test_web_ui.py` | ✅ Done |
-| **FR-10** | Health check (`GET /health`) & OpenAPI (`/docs`) | T-1, T-14 | `api/routes/health.py`, `main.py` | `tests/integration/test_health.py` | 🔧 Partial (stub `/health` exists) |
-| **NFR-1** | Cached redirect `< 10ms` app-side; cache miss repopulates | T-9, T-14 | `services/links.py`, `db/redis.py` | `tests/integration/test_redirect_cache.py` | 🔧 Partial (`T-9` cache-aside & zero-SQL hit verified; benchmark in `T-14`) |
+| **FR-10** | Health check (`GET /health`) & OpenAPI (`/docs`) | T-1, T-14 | `schemas/health.py`, `api/routes/health.py`, `api/routes/links.py`, `api/routes/redirect.py`, `db/session.py`, `db/redis.py`, `main.py` | `tests/integration/test_health.py`, `tests/integration/test_auth.py` | ✅ Done |
+| **NFR-1** | Cached redirect `< 10ms` app-side; cache miss repopulates | T-9, T-14 | `services/links.py`, `db/redis.py` | `tests/integration/test_redirect_cache.py` (+ `T-14` 100-call benchmark: `median 7.51ms`, `p95 8.85ms`) | ✅ Done |
 | **NFR-2** | URL security (scheme, length, private IP, loop) | T-6 | `core/security.py` | `tests/unit/test_url_validation.py`, `tests/integration/test_url_validation_api.py` | ✅ Done |
 | **NFR-3** | Secrets hygiene (hashed keys, no plain-text logs, `.env.example`) | T-1, T-11 | `core/config.py`, `core/security.py`, `core/logging.py`, `.env.example` | `tests/unit/test_config.py`, `tests/unit/test_api_key_security.py`, `tests/integration/test_auth.py` | ✅ Done |
-| **NFR-4** | Redis outage resilience (fallback to Postgres) | T-9, T-14 | `services/links.py`, `db/redis.py`, `api/routes/health.py` | `tests/integration/test_redirect_cache.py`, `tests/integration/test_health.py` | 🔧 Partial (`T-9` redirect fallback verified; deep `/health` probe in `T-14`) |
+| **NFR-4** | Redis outage resilience (fallback to Postgres) | T-9, T-14 | `services/links.py`, `services/rate_limit.py`, `db/redis.py`, `api/routes/health.py` | `tests/integration/test_redirect_cache.py`, `tests/integration/test_rate_limit.py`, `tests/integration/test_link_management.py`, `tests/integration/test_health.py` | ✅ Done |
 | **NFR-5** | Data integrity (DB unique index, UTC, cache invalidation/TTL) | T-4, T-7, T-8, T-9, T-12 | `db/models.py`, `alembic/`, `services/links.py` | `tests/unit/test_cache_ttl.py`, `tests/integration/test_db_schema.py`, `tests/integration/test_custom_aliases.py`, `tests/integration/test_expiration.py`, `tests/integration/test_redirect_cache.py`, `tests/integration/test_link_management.py` | ✅ Done |
 | **NFR-6** | Maintainability (type hints, `ruff`, `mypy`, Alembic) | T-1, T-3, T-4 | `pyproject.toml`, `alembic/`, `.github/workflows/ci.yml` | `ruff`, `mypy`, `alembic`, CI workflow | ✅ Done (`ruff`, `mypy`, `alembic` wired) |
-| **NFR-7** | Single-command `docker compose up` + live deployment | T-2, T-15 | `Dockerfile`, `docker-compose.yml` | Manual smoke test (`T-2` verified) & deployment verification | 🔧 Partial (`T-2` Compose verified) |
+| **NFR-7** | Single-command `docker compose up` + live deployment | T-2, T-15 | `Dockerfile`, `docker-compose.yml` | Clean-room Compose smoke check (`T-2`, `T-14` verified); live deployment (`T-15`) | 🔧 Partial (`T-2` & clean-room `T-14` verified; live deployment in `T-15`) |
 | **NFR-8** | GitHub Actions CI on every push/PR | T-3 | `.github/workflows/ci.yml` | GitHub Actions run (`49945271509` green) | ✅ Done |
