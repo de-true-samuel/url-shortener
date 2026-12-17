@@ -12,6 +12,9 @@
   - Created Architecture Decision Records `docs/decisions/ADR-001` through `ADR-008` (with explicit `Accepted` / `Open` status tracking).
   - Created target package folder structure (`src/url_shortener/{api/routes,core,db,schemas,services,static}`, `alembic/versions/`, `.github/workflows/`, `tests/{unit,integration}/`).
   - Created `.env.example`, hardened `.gitignore`, and initialized `README.md`.
+- **Phase 2 (`T-6` Complete — Sub-Phase `2.1`):**
+  - Implemented 9-step URL validation in `core/security.py` (`validate_target_url`) wired into `services/links.py` & `api/routes/links.py`: trims whitespace, checks max length (`2048`), blocks whitespace/control/non-ASCII chars, restricts scheme to `http`/`https`, rejects embedded credentials/bad ports, unwraps IPv4-mapped IPv6 (`::ffff:127.0.0.1`), checks self-redirect loop (`BASE_URL`) before private/localhost/link-local IP blocking (`FORBIDDEN_TARGET_HOST`).
+  - Added `tests/unit/test_url_validation.py` and `tests/integration/test_url_validation_api.py` (95 total tests passing, proving 0 DB rows saved on rejected URLs).
 - **Phase 1 / Milestone 1 Complete (2026-12-17 — `T-1`..`T-5`):**
   - **Task T-5 Complete (Sub-Phase `1.5`):**
     - Implemented `services/short_code.py` (ordered Base62 encode/decode, `RESERVED_WORDS`), `schemas/link.py` (`CreateLinkRequest` with `extra="forbid"`, `LinkResponse`), `services/links.py` (atomic `nextval` + 5-attempt savepoint loop, `resolve_link`), `api/routes/links.py` (`POST /api/links`), `api/routes/redirect.py` (`GET /{code}` mounted LAST in `main.py`).
@@ -41,7 +44,7 @@
 
 ## In Progress
 
-- Phase 1 / Milestone 1 (`T-1`..`T-5`) complete — ready to begin **Phase 2 (`T-6`, Sub-Phase `2.1`: Strict URL Validation, SSRF/Private-IP Blocking & Loop Prevention)**.
+- Phase 2 in progress — Sub-Phase `2.1` (`T-6`) complete; **paused at Sub-Phase `2.2` (`Q2` / `ADR-008`: Hosting Platform Selection)** awaiting owner decision before continuing to `2.3` (`T-7`) and `2.4` (`T-8`).
 
 ## Decisions Made
 
@@ -63,9 +66,8 @@
 
 ## Next Steps
 
-1. **Execute `T-6` (Phase 2, Sub-Phase `2.1`):** Implement exact 9-step URL validation (`core/security.py`), SSRF/private-IP blocking, and self-redirect loop prevention (`FR-2`, `NFR-2`).
-2. **Execute Early Hosting Spike (Sub-Phase `2.2`):** Evaluate Render vs Railway vs Fly.io (+ Neon/Upstash) and resolve `Q2` / `ADR-008` before Phase 3.
-3. **Execute `T-7` & `T-8` (Sub-Phases `2.3` & `2.4`):** Custom aliases (`FR-3`) and UTC link expiration (`FR-4`).
+1. **Resolve Sub-Phase `2.2` (`Q2` / `ADR-008`):** Owner chooses production hosting platform (Render / Railway / Fly.io + optional Neon Postgres / Upstash Redis) and records decision in `ADR-008` + `SPEC.md §8`.
+2. **Execute `T-7` & `T-8` (Sub-Phases `2.3` & `2.4`):** Custom aliases (`FR-3`) and UTC link expiration (`FR-4`), then commit & push Phase 2 to `origin/main`.
 
 ## Gotchas for Next Session
 
