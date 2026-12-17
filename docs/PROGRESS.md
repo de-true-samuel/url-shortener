@@ -6,6 +6,14 @@
 
 ## Done
 
+- **Phase 5 / Milestone 5 Complete (2026-12-17 — `T-14`, Sub-Phases `5.1` & `5.2`):**
+  - **Sub-Phase `5.1` (Deep `/health` & OpenAPI Polish):**
+    - Added `ping_db(db)` in `db/session.py`, `HealthChecks`/`HealthResponse` in `schemas/health.py`, and `api/routes/health.py` returning `200` (`ok` / `degraded`) or `503` (`unhealthy`) without exposing raw SQL/Redis calls in `api/routes/` or stack traces.
+    - Added explicit `ErrorResponse` OpenAPI response models (`401`/`403`/`404`/`409`/`410`/`422`/`429`) in `api/routes/links.py` and `api/routes/redirect.py`, plus `openapi_tags` and `health_router` mounting in `main.py`.
+    - Expanded `tests/integration/test_health.py` covering `ok`, `degraded` (`200`), `unhealthy` (`503` with Redis up or down), and `/openapi.json` (`172 total tests passing`).
+  - **Sub-Phase `5.2` (Traceability Audit, Security Pass & Clean-Room Verification):**
+    - Read-only Milestone 5 traceability & security audit confirmed all in-scope `FR-1`..`FR-10` & `NFR-1`..`NFR-6`/`NFR-8` implemented, zero `innerHTML`, zero leaked secrets in git log, `APP_ENV=production` fail-fast verified, zero raw keys logged/stored, and clean layer boundaries.
+    - Measured `NFR-1` cached redirect latency across 100 in-app calls (`median=7.51ms`, `mean=7.41ms`, `p95=8.85ms`, `max=9.55ms`, strictly `< 10ms`) and verified clean-room `docker compose down -v && docker compose up --build -d` (`GET /health`, `GET /`, `GET /docs`, `POST /api/links`).
 - **Phase 4 / Milestone 4 Complete (2026-12-17 — `T-11`..`T-13`):**
   - **Task T-13 Complete (Sub-Phase `4.3`):**
     - Created self-contained `src/url_shortener/static/index.html` (removed `.gitkeep`) with responsive CSS, vanilla JS `fetch("/api/links")`, double-submit button lock, empty optional field omission, `datetime-local` → UTC ISO-8601 (`toISOString()`), `.textContent`-only rendering (zero `innerHTML`), clipboard Copy confirmation, `/docs` link, and portfolio-demo notice.
@@ -76,7 +84,7 @@
 
 ## In Progress
 
-- Phase 4 complete (`T-11`–`T-13` merged); ready to start **Phase 5 (`T-14`: Deep `/health` Probes, OpenAPI Security Polish & Requirements Audit)**.
+- Phase 5 complete (`T-14` merged); ready for **Phase 6 (`Sub-Phase 6.1`: Hosting Platform Selection `Q2` / `ADR-008` gate before `T-15` deployment)**.
 
 ## Decisions Made
 
@@ -100,8 +108,8 @@
 
 ## Next Steps
 
-1. **Start Phase 5 (`T-14`):** Implement deep Postgres/Redis `/health` probes (`ok`/`degraded`/`unhealthy`), OpenAPI polish (`Sub-Phase 5.1`), and full traceability audit + clean-room Docker verification (`Sub-Phase 5.2`).
-2. **Execute Phase 6 (`T-15`..`T-17`):** Resolve `Q2` hosting decision (`Sub-Phase 6.1`) and deploy live (`T-15`), update `README.md` (`T-16`), and finalize (`T-17`).
+1. **Start Phase 6 (`Sub-Phase 6.1` Gate):** Confirm hosting platform choice (`Q2` / `ADR-008` — Render + Neon + Upstash vs Fly.io vs Railway) before provisioning managed Postgres/Redis (`T-15`, Sub-Phase `6.2`–`6.3`).
+2. **Publish Portfolio README (`T-16`):** Add live demo link, `/docs` link, CI badge, architecture diagram, curl examples, and verified details (`Sub-Phase 6.4`), then stop unless owner opts into `Q8` stretch (`T-17`).
 
 ## Gotchas for Next Session
 

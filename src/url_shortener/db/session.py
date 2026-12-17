@@ -4,8 +4,13 @@ from collections.abc import Generator
 from typing import cast
 
 from fastapi import Request
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
+
+from url_shortener.core.logging import get_logger
+
+logger = get_logger("url_shortener.db.session")
 
 
 def create_db_engine(database_url: str) -> Engine:
@@ -26,3 +31,15 @@ def get_db(request: Request) -> Generator[Session]:
         yield session
     finally:
         session.close()
+
+
+def ping_db(db: Session | None) -> bool:
+    """Return True if PostgreSQL executes SELECT 1 cleanly, else log warning and return False."""
+    if db is None:
+        return False
+    try:
+        db.execute(text("SELECT 1"))
+        return True
+    except SQLAlchemyError as exc:
+        logger.warning("postgres_ping_failed err=%s", exc)
+        return False

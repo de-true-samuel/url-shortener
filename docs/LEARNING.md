@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-14: Deep `/health` Probes, OpenAPI Polish & Pre-Release Audit
+
+- **Learned:** Putting `ping_db(db)` in `db/session.py` alongside `ping_redis(redis)` in `db/redis.py` preserves strict `Route -> Service/DB -> Driver` boundaries while supporting clean failure injection (`session_factory` / `redis_client` overrides) for `200 degraded` and `503 unhealthy`.
+- **Mistake / Surprise:** Running a standalone `uvicorn`/script check right after `docker compose down -v` hit `UndefinedTable` because `alembic upgrade head` only runs automatically inside `app` startup or `pytest`'s session fixture; booting `app` or running `alembic upgrade head` first avoids false alarms.
+- **Next time:** Always re-run `ruff`, `mypy`, `pytest`, and a clean-room `docker compose down -v && docker compose up --build` cycle together before tagging or deploying a release.
+
 ## 2026-12-17 — Task T-13: Plain HTML + Vanilla JS Web Page (`GET /`)
 
 - **Learned:** Resolving `static/index.html` relative to `Path(__file__).resolve().parents[2]` works cleanly regardless of working directory, and mounting `web_router` before `redirect_router` ensures `GET /` is never intercepted by `GET /{code}`.

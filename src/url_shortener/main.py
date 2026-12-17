@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from url_shortener.api.routes.health import router as health_router
 from url_shortener.api.routes.links import router as links_router
 from url_shortener.api.routes.redirect import router as redirect_router
 from url_shortener.api.routes.web import router as web_router
@@ -38,15 +39,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="URL Shortener",
         version="0.1.0",
         description="Production-style URL shortener built with FastAPI, PostgreSQL, and Redis.",
+        openapi_tags=[
+            {"name": "Links", "description": "Short link creation, inspection, and deletion."},
+            {"name": "Redirect", "description": "Fast cache-aside HTTP 302 redirect resolution."},
+            {"name": "Health", "description": "PostgreSQL and Redis readiness probes."},
+            {"name": "Web UI", "description": "Zero-framework static HTML + JS shortener UI."},
+        ],
         lifespan=lifespan,
     )
     application.state.settings = active_settings
     register_exception_handlers(application)
 
-    @application.get("/health", tags=["Health"])
-    def health_check() -> dict[str, str]:
-        return {"status": "ok"}
-
+    application.include_router(health_router)
     application.include_router(links_router)
     application.include_router(web_router)
     # Mount catch-all redirect route LAST so it never shadows /, /health, /docs, or /api/*.

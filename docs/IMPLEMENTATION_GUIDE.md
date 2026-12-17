@@ -487,11 +487,11 @@ For **every** phase (`Phase 0`–`Phase 7`), follow this exact operational seque
 - **Exit Gate (Milestone 5 Complete):** 100% of in-scope `FR-*` and `NFR-*` green in CI and locally; clean-room Docker Compose verified; ready for production deployment.
 
 ### Phase 5 Close-Out To-Do
-- [ ] Verify all Phase 5 defaults/decisions; stop immediately if any undecided option blocks progress and ask owner before proceeding.
-- [ ] Execute Phase 5 sub-phases (`5.1`–`5.2`, `T-14`) strictly per `IMPLEMENTATION_GUIDE.md` (TDD-first, green `ruff`, `mypy`, `pytest`, clean-room Docker check).
-- [ ] Review `SPEC.md`, `ARCHITECTURE.md`, `PLAN.md`, `IMPLEMENTATION_GUIDE.md`, `PROGRESS.md`, `LEARNING.md`, and `docs/decisions/` after completing the stage.
-- [ ] Check off this To-Do, merge, and commit Phase 5 changes onto `main`.
-- [ ] Push `main` to GitHub (`origin/main`) and verify GitHub Actions CI is green.
+- [x] Verify all Phase 5 defaults/decisions; stop immediately if any undecided option blocks progress and ask owner before proceeding.
+- [x] Execute Phase 5 sub-phases (`5.1`–`5.2`, `T-14`) strictly per `IMPLEMENTATION_GUIDE.md` (TDD-first, green `ruff`, `mypy`, `pytest`, clean-room Docker check).
+- [x] Review `SPEC.md`, `ARCHITECTURE.md`, `PLAN.md`, `IMPLEMENTATION_GUIDE.md`, `PROGRESS.md`, `LEARNING.md`, and `docs/decisions/` after completing the stage.
+- [x] Check off this To-Do, merge, and commit Phase 5 changes onto `main`.
+- [x] Push `main` to GitHub (`origin/main`) and verify GitHub Actions CI is green.
 
 ---
 
