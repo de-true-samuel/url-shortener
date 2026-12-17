@@ -12,7 +12,10 @@
   - Created Architecture Decision Records `docs/decisions/ADR-001` through `ADR-008` (with explicit `Accepted` / `Open` status tracking).
   - Created target package folder structure (`src/url_shortener/{api/routes,core,db,schemas,services,static}`, `alembic/versions/`, `.github/workflows/`, `tests/{unit,integration}/`).
   - Created `.env.example`, hardened `.gitignore`, and initialized `README.md`.
-- **Phase 2 (`T-6`, `T-7` Complete — Sub-Phases `2.1` & `2.2`):**
+- **Phase 2 / Milestone 2 Complete (2026-12-17 — `T-6`..`T-8`):**
+  - **Task T-8 Complete (Sub-Phase `2.3`):**
+    - Added optional `expires_at: datetime | None = None` to `CreateLinkRequest`, `_validate_expires_at()` in `services/links.py` (rejects timezone-naive or `<= now_utc` timestamps with `422 INVALID_EXPIRATION` before writing to Postgres; normalizes timezone-aware offsets such as `+02:00` to UTC), and expiration check in `resolve_link()` returning `410 Gone` (`LINK_EXPIRED`) with no `Location` header.
+    - Added `tests/integration/test_expiration.py` (5 tests covering UTC normalization, naive/past/malformed rejection with zero DB writes, and `410 LINK_EXPIRED`); verified 134 total tests passing alongside `ruff` and `mypy`.
   - **Task T-7 Complete (Sub-Phase `2.2`):**
     - Added `custom_alias: str | None = None` to `CreateLinkRequest`, `validate_custom_alias()` in `services/short_code.py` (reserved words checked first → `422 RESERVED_ALIAS`, then ASCII `^[A-Za-z0-9_-]{3,32}$` → `422 INVALID_ALIAS`), and savepoint-guarded `_try_insert_link` in `services/links.py` (`IntegrityError` → `409 ALIAS_ALREADY_TAKEN`, plus auto-generated Base62 skipping previously claimed aliases).
     - Added `tests/integration/test_custom_aliases.py` and unit alias tests in `tests/unit/test_short_code.py` (129 total tests passing).
@@ -48,7 +51,7 @@
 
 ## In Progress
 
-- Phase 2 in progress — Sub-Phases `2.1` (`T-6`) & `2.2` (`T-7`) complete; starting **Sub-Phase `2.3` (`T-8`: Link Expiration & `410 Gone`)**.
+- Phase 2 complete (`T-6`–`T-8` merged); ready to start **Phase 3, Sub-Phase `3.1` (`T-9`: Redis Cache-Aside)**.
 
 ## Decisions Made
 
@@ -71,8 +74,8 @@
 
 ## Next Steps
 
-1. **Execute `T-8` (Phase 2, Sub-Phase `2.3`):** UTC link expiration (`expires_at`, `410 Gone` `LINK_EXPIRED`), then review Phase 2 docs, commit & push Phase 2 to `origin/main`.
-2. **Execute Phases 3–5 (`T-9`..`T-14`):** Implement all remaining v1 specs (Redis caching, rate limiting, API-key auth, link management, web UI, deep `/health` & audit) before Phase 6 (`Q2` hosting decision & deployment).
+1. **Start Phase 3 (`T-9` & `T-10`):** Implement Redis cache-aside for redirects (`T-9`, Sub-Phase `3.1`, including TTL capping for `expires_at` and graceful Postgres fallback) and Redis sliding-window rate limiting (`T-10`, Sub-Phase `3.2`).
+2. **Execute Phases 4–5 (`T-11`..`T-14`):** Implement API-key auth, link management, web UI, and deep `/health` & audit before Phase 6 (`Q2` hosting decision & deployment).
 
 ## Gotchas for Next Session
 

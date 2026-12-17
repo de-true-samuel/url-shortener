@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-8: Link Expiration (`expires_at` & HTTP `410 Gone`)
+
+- **Learned:** Checking `expires_at.tzinfo is None or expires_at.utcoffset() is None` cleanly distinguishes timezone-naive ISO-8601 inputs (`422 INVALID_EXPIRATION`) from malformed date strings caught by Pydantic's `422 VALIDATION_ERROR` handler before the service executes.
+- **Mistake / Surprise:** Even when a link is inserted via SQL with a past `expires_at` (bypassing creation validation), handling `link.expires_at <= now_utc` inside `resolve_link()` guarantees `410 LINK_EXPIRED` without touching `api/routes/redirect.py` or violating layer boundaries.
+- **Next time:** In `T-9` (Redis cache-aside), make sure cached redirect entries compute TTL from `expires_at - now_utc` and still enforce expiration cleanly before returning `302`.
+
 ## 2026-12-17 — Task T-7: Custom Aliases & Reserved-Word Protection
 
 - **Learned:** Checking `RESERVED_WORDS` before the `[A-Za-z0-9_-]{3,32}` regex ensures dotted route files like `openapi.json` and `favicon.ico` return `RESERVED_ALIAS` rather than `INVALID_ALIAS`, while extracting `_try_insert_link()` keeps both alias and Base62 paths sharing one savepoint helper.
