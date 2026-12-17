@@ -36,11 +36,11 @@ class Settings(BaseSettings):
     base_url: str = "http://localhost:8000"
     log_level: str = "INFO"
 
-    database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5433/url_shortener"
+    database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5434/url_shortener"
     redis_url: str = "redis://localhost:6379/0"
 
     test_database_url: str = (
-        "postgresql+psycopg://postgres:postgres@localhost:5433/url_shortener_test"
+        "postgresql+psycopg://postgres:postgres@localhost:5434/url_shortener_test"
     )
     test_redis_url: str = "redis://localhost:6379/1"
 

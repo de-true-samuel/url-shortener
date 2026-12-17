@@ -419,16 +419,16 @@ All runtime configuration is loaded via `pydantic-settings` in `src/url_shortene
 **Production fail-fast & URL normalization rules (`core/config.py`):**
 - **Database URL normalization:** Automatically rewrite `postgres://` and `postgresql://` prefixes (commonly injected by Render, Railway, Fly.io, Neon) to `postgresql+psycopg://` so SQLAlchemy 2.0 always uses `psycopg` v3.
 - **Production guard:** When `APP_ENV=production`, `Settings` MUST reject default/localhost `BASE_URL`, `DATABASE_URL`, or `REDIS_URL` at startup (fail fast instead of silently pointing at `localhost`).
-- **Docker Compose note:** `.env.example` uses `localhost:5433` for Postgres (avoiding collision with local Windows `postgresql-x64-18` on `5432`) and `localhost:6379` for Redis when running `uv run` on the host; `docker-compose.yml` maps `5433:5432` for Postgres and overrides `DATABASE_URL` and `REDIS_URL` inside the `app` container to target `postgres:5432` and `redis:6379`.
+- **Docker Compose note:** `.env.example` uses `localhost:5434` for Postgres (avoiding collision with local Windows `postgresql-x64-18` on `5432` and existing Docker container on `5433`) and `localhost:6379` for Redis when running `uv run` on the host; `docker-compose.yml` maps `5434:5432` for Postgres and overrides `DATABASE_URL` and `REDIS_URL` inside the `app` container to target `postgres:5432` and `redis:6379`.
 
 | Variable | Production Required | Local Dev Default | Description |
 | --- | --- | --- | --- |
 | `APP_ENV` | No | `development` | `development`, `test`, or `production` |
 | `BASE_URL` | **Yes** (fail-fast in prod) | `http://localhost:8000` | Public base URL used to build `short_url` and detect redirect loops |
 | `LOG_LEVEL` | No | `INFO` | Logging verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
-| `DATABASE_URL` | **Yes** (fail-fast in prod) | `postgresql+psycopg://postgres:postgres@localhost:5433/url_shortener` | SQLAlchemy PostgreSQL connection string (`postgres://` auto-normalized) |
+| `DATABASE_URL` | **Yes** (fail-fast in prod) | `postgresql+psycopg://postgres:postgres@localhost:5434/url_shortener` | SQLAlchemy PostgreSQL connection string (`postgres://` auto-normalized) |
 | `REDIS_URL` | **Yes** (fail-fast in prod) | `redis://localhost:6379/0` | Redis connection URI (`redis://` or `rediss://`) |
-| `TEST_DATABASE_URL` | No (test only) | `postgresql+psycopg://postgres:postgres@localhost:5433/url_shortener_test` | Isolated Postgres DB for `pytest` (never wipes local dev DB) |
+| `TEST_DATABASE_URL` | No (test only) | `postgresql+psycopg://postgres:postgres@localhost:5434/url_shortener_test` | Isolated Postgres DB for `pytest` (never wipes local dev DB) |
 | `TEST_REDIS_URL` | No (test only) | `redis://localhost:6379/1` | Isolated Redis DB index `1` for `pytest` (never wipes local dev cache) |
 | `CACHE_DEFAULT_TTL_SECONDS` | No | `3600` | Default Redis TTL (seconds) for cached redirects |
 | `RATE_LIMIT_WINDOW_SECONDS` | No | `60` | Sliding window duration in seconds |

@@ -119,15 +119,16 @@ Verify every tool in this section **before** starting Milestone 1 (`T-1`).
   - `docker info` prints `Server: ... | OS: linux` (exits `0`).
 - **If `docker info` fails with `open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified`:**
   - Docker CLI is installed, **but Docker Desktop is not running**. Start **Docker Desktop** from the Windows Start Menu, wait until the engine indicator turns green ("Engine running"), then re-run `docker info`.
-- **Check local port availability (`8000` app, `5433` Docker Postgres host port, `6379` Redis):**
+- **Check local port availability (`8000` app, `5434` Docker Postgres host port, `6379` Redis):**
   ```powershell
-  foreach ($port in 8000, 5433, 6379) {
+  foreach ($port in 8000, 5434, 6379) {
       $busy = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
       if ($busy) { Write-Output "PORT $port IN USE by PID $($busy.OwningProcess)" }
       else { Write-Output "PORT $port FREE" }
   }
+  docker ps --format "table {{.Names}}\t{{.Ports}}"
   ```
-  Expected: `FREE` for all three. *(Note: Local Windows `postgresql-x64-18` occupies `5432`, so Docker Compose Postgres maps `5433:5432` on the host while the `app` container still reaches `postgres:5432` internally.)*
+  Expected: `FREE` for all three (and no existing Docker container already bound to `5434` or `6379`). *(Note: Local Windows `postgresql-x64-18` occupies `5432` and `5433` may be used by other containers, so Docker Compose Postgres maps `5434:5432` on the host while the `app` container still reaches `postgres:5432` internally.)*
 
 ### 1.5 HTTP CLI (`curl.exe` on Windows)
 - **Why required:** Manual smoke tests for `POST /api/links`, `GET /{code}` (`302` + `Location` + `Cache-Control: no-store`), `429` rate-limit headers, and `/health`.
@@ -339,7 +340,7 @@ Write-Host "`n=== 4. Docker & Local Ports ===" -ForegroundColor Cyan
 docker --version
 docker compose version
 docker info --format "Docker Daemon OK: {{.ServerVersion}}"
-foreach ($p in 8000, 5433, 6379) {
+foreach ($p in 8000, 5434, 6379) {
     $busy = Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue
     if ($busy) { Write-Warning "Port $p is IN USE (PID $($busy.OwningProcess))" }
     else { Write-Host "Port $p is FREE" }

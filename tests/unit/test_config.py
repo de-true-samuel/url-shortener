@@ -38,12 +38,12 @@ def test_settings_loads_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     assert settings.log_level == "INFO"
     assert (
         settings.database_url
-        == "postgresql+psycopg://postgres:postgres@localhost:5433/url_shortener"
+        == "postgresql+psycopg://postgres:postgres@localhost:5434/url_shortener"
     )
     assert settings.redis_url == "redis://localhost:6379/0"
     assert (
         settings.test_database_url
-        == "postgresql+psycopg://postgres:postgres@localhost:5433/url_shortener_test"
+        == "postgresql+psycopg://postgres:postgres@localhost:5434/url_shortener_test"
     )
     assert settings.test_redis_url == "redis://localhost:6379/1"
     assert settings.cache_default_ttl_seconds == 3600
@@ -89,7 +89,7 @@ def test_settings_normalizes_database_url(
     "overrides",
     [
         {"base_url": "http://localhost:8000"},
-        {"database_url": "postgresql+psycopg://postgres:postgres@localhost:5433/url_shortener"},
+        {"database_url": "postgresql+psycopg://postgres:postgres@localhost:5434/url_shortener"},
         {"redis_url": "redis://localhost:6379/0"},
         {"base_url": "http://127.0.0.1:8000"},
     ],

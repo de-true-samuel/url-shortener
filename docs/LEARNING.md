@@ -16,6 +16,12 @@
 
 ---
 
+## 2026-12-17 — Task T-2: Multi-Stage Dockerfile & Docker Compose
+
+- **Learned:** On Docker Desktop (WSL2), another running container can bind a host port (`5433`) without Windows `Get-NetTCPConnection` reporting a Windows PID—always check `docker ps` alongside host socket checks.
+- **Mistake / Surprise:** Pinning `ghcr.io/astral-sh/uv:0.12.13` instead of `:latest` in `Dockerfile` prevented a `uv-build` version mismatch warning against `pyproject.toml`.
+- **Next time:** Parameterize host port bindings (`${POSTGRES_HOST_PORT:-5434}:5432`) and test `docker compose up --build` end-to-end before moving to migrations.
+
 ## 2026-12-17 — Task T-1: Core Hygiene, Settings, Error Envelope & Static Checks
 
 - **Learned:** Checking installed library source (`starlette/testclient.py`) during TDD Red prevented a false cleanup—Starlette `1.7.0` explicitly requires `httpx2` for `TestClient` and `mypy` type checking.

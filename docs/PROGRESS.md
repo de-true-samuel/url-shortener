@@ -12,6 +12,10 @@
   - Created Architecture Decision Records `docs/decisions/ADR-001` through `ADR-008` (with explicit `Accepted` / `Open` status tracking).
   - Created target package folder structure (`src/url_shortener/{api/routes,core,db,schemas,services,static}`, `alembic/versions/`, `.github/workflows/`, `tests/{unit,integration}/`).
   - Created `.env.example`, hardened `.gitignore`, and initialized `README.md`.
+- **Task T-2 Complete (2026-12-17 — Sub-Phase `1.2`):**
+  - Created `.dockerignore`, multi-stage `Dockerfile` (`python:3.14-slim`, `uv:0.12.13`, non-root `app` user), `docker/init-test-db.sql`, and `docker-compose.yml` (`postgres:16-alpine` on host port `5434:5432`, `redis:7-alpine`, `app`).
+  - Updated `core/config.py`, `tests/unit/test_config.py`, `.env.example`, and docs from host Postgres port `5433` → `5434` because an existing container (`routing_engine_db`) already occupied `5433`.
+  - Smoke-tested `docker compose up --build -d` → `200` on `/health` & `/docs`, `url_shortener` + `url_shortener_test` DBs created, Redis `PONG`, non-root `uid=100(app)`, `.env` absent.
 - **Task T-1 Complete (2026-12-17 — Sub-Phase `1.1`):**
   - Updated `pyproject.toml` (`pydantic-settings`, `sqlalchemy`, `psycopg[binary]`, `alembic`, `redis`, dev `mypy`, `[tool.ruff]`, `[tool.mypy]`, `[tool.pytest.ini_options]`; removed broken `[project.scripts]`; kept `httpx2` after confirming `starlette 1.7.0` `TestClient` requires it) and `.pre-commit-config.yaml`.
   - Implemented `core/config.py` (`Settings` with `postgres://`/`postgresql://` normalization & `APP_ENV=production` fail-fast guard), `schemas/error.py`, `core/errors.py` (`AppError` with `headers` + global handlers), `core/logging.py`, and `main.py` (`create_app()`, `app = create_app()`, zero I/O at import time).
@@ -26,7 +30,7 @@
 
 ## In Progress
 
-- Phase 1 in progress — Sub-Phase `1.1` (`T-1`) done; starting **Sub-Phase `1.2` (`T-2`: Dockerfile & Docker Compose)**.
+- Phase 1 in progress — Sub-Phases `1.1` (`T-1`) & `1.2` (`T-2`) done; starting **Sub-Phase `1.3` (`T-3`: GitHub Actions CI)**.
 
 ## Decisions Made
 
@@ -39,7 +43,7 @@
   - `ADR-006` / `Q4` & `Q5`: Hashed 256-bit API keys + anonymous `POST /api/links` under per-IP rate limit + owner-only `GET`/`DELETE /api/links/{code}`.
   - `ADR-007`: Plain static HTML + vanilla JS frontend, MoSCoW scope & binding cut order (`docs/PROBLEM.md`).
   - `Q6`: Remove `httpx2` from `[dependency-groups].dev` in `T-1`.
-  - Host Postgres port: Map Docker Compose Postgres to host `5433:5432` (`.env.example` uses `localhost:5433`) so local `postgresql-x64-18` on `5432` remains untouched.
+  - Host Postgres port: Map Docker Compose Postgres to host `5434:5432` (`.env.example` uses `localhost:5434`) so local `postgresql-x64-18` (`5432`) and other containers (`5433`) remain untouched.
 - **Open (Undecided — Not Blocking Phase 1):** Production hosting platform (`Q2` / `ADR-008`, needed at Sub-Phase `2.2` / `T-15`), stretch goals (`Q8`, post-MVP).
 
 ## Known Issues / Existing Workspace Tech Debt (Address in T-1)
@@ -48,12 +52,12 @@
 
 ## Next Steps
 
-1. **Execute `T-2` & `T-3` (Sub-Phases `1.2` & `1.3`):** Multi-stage `Dockerfile` (`python:3.14-slim`) + `docker-compose.yml` (Postgres `5433:5432` + `docker/init-test-db.sql` + Redis `6379:6379`) and GitHub Actions CI.
+1. **Execute `T-3` (Sub-Phase `1.3`):** Add `.github/workflows/ci.yml` (`postgres:16-alpine` + `redis:7-alpine` service containers, `ruff`, `mypy`, `pytest`).
 2. **Execute `T-4` & `T-5` (Sub-Phases `1.4` & `1.5`):** SQLAlchemy models, Alembic initial migration (`START WITH 1000000`), and walking skeleton create/redirect endpoints.
 
 ## Gotchas for Next Session
 
 - Local environment verified (2026-12-17): Windows with `uv 0.12.13`, `Python 3.14.3` (wheels verified OK for `sqlalchemy`, `psycopg[binary]`, `alembic`, `redis`, `mypy`), `Docker 29.9.3` (daemon running), `gh` authenticated as `de-true-samuel`.
-- Local Windows service `postgresql-x64-18` occupies host port `5432` — always use host port `5433` in `.env.example` / `docker-compose.yml` (`5433:5432`), while inside Docker Compose the `app` container connects to `postgres:5432`.
+- Local Windows service `postgresql-x64-18` occupies host port `5432` and another container (`routing_engine_db`) occupies `5433` — always use host port `5434` (`${POSTGRES_HOST_PORT:-5434}:5432`) in `.env.example` / `docker-compose.yml`, while inside Docker Compose the `app` container connects to `postgres:5432`.
 - Always mount `GET /{code}` **last** in FastAPI so it never shadows `/health`, `/docs`, `/openapi.json`, `/api/*`, or `/`.
 - Never implement `T-1`..`T-17` all at once—run **one task per focused session** using the templates in [docs/PROMPTS.md](PROMPTS.md).
