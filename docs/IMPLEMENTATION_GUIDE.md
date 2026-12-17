@@ -121,7 +121,7 @@ Per [AGENTS.md](../AGENTS.md#rules-of-engagement) and [PROMPTS.md §9](PROMPTS.m
      - Assert `AppError` (including optional custom HTTP `headers`, needed later by `T-10` `429` responses), FastAPI `RequestValidationError` (`422`), and unhandled `500` return `{"error": {"code", "message", "details"}}` without leaking stack traces.
      - Move `tests/test_health.py` → `tests/integration/test_health.py` (fixing import to `url_shortener.main`) and verify `GET /health` (`200`) and `GET /docs` (`200`).
   2. **Implement:**
-     - Update `pyproject.toml` (Python `>=3.14` per `Q1`, runtime deps `pydantic-settings`, `sqlalchemy`, `psycopg[binary]`, `alembic`, `redis`; dev dep `mypy`; `ruff` + `mypy` config; remove broken `[project.scripts]` and `httpx2` per `Q6`) and run `uv lock && uv sync`.
+     - Update `pyproject.toml` (Python `>=3.14` per `Q1`, runtime deps `pydantic-settings`, `sqlalchemy`, `psycopg[binary]`, `alembic`, `redis`; dev dep `mypy` + `httpx2` required by Starlette `TestClient`; `ruff` + `mypy` config; remove broken `[project.scripts]`) and run `uv lock && uv sync`.
      - Add `.pre-commit-config.yaml` (`ruff`, `ruff-format`, private-key/merge-conflict checks).
      - Implement `core/config.py`, `schemas/error.py`, `core/errors.py` (`AppError(..., headers: dict[str, str] | None = None)` forwarded to `JSONResponse`), `core/logging.py`, and refactor `main.py` to export `create_app()` + `app = create_app()` with **zero I/O at import time**.
   3. **Verify:** `uv run ruff check . && uv run ruff format --check . && uv run mypy src tests && uv run pytest -v`.

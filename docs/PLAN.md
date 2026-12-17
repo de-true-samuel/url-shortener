@@ -30,7 +30,7 @@ If time runs short, skip tasks strictly in this order:
 ## Checklist Summary
 
 ### Milestone 1: Walking Skeleton & Tooling
-- [ ] **T-1:** Project hygiene, settings, error envelope, and static checks (`NFR-6`, `NFR-3`)
+- [x] **T-1:** Project hygiene, settings, error envelope, and static checks (`NFR-6`, `NFR-3`)
 - [ ] **T-2:** Dockerfile and Docker Compose with Postgres 16 + Redis 7 (`NFR-7`)
 - [ ] **T-3:** GitHub Actions CI pipeline (lint, format, typecheck, tests) (`NFR-8`, `NFR-6`)
 - [ ] **T-4:** Database engine, ORM models (`api_keys`, `links`), and initial Alembic migration (`NFR-5`, `NFR-6`)
@@ -64,12 +64,12 @@ If time runs short, skip tasks strictly in this order:
 
 ### T-1: Project Hygiene, Settings, Error Envelope & Static Checks
 - **Implements:** `NFR-6`, `NFR-3`, `FR-10` (baseline `/health` & `/docs`)
-- **Depends on:** Phase 0 resolved (`Q1`: Python `3.14`, `Q6`: remove `httpx2` — see [SPEC.md §8](SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks)).
+- **Depends on:** Phase 0 resolved (`Q1`: Python `3.14`, `Q6`: verified `httpx2` required by `starlette 1.7.0` `TestClient` — see [SPEC.md §8](SPEC.md#8-open-questions-owner-must-confirm-before-relevant-tasks)).
 - **Goal:** Establish clean dependencies, typed configuration (`pydantic-settings` with `postgres://` normalization and prod fail-fast guard), standard JSON error envelope, structured logging, `mypy` + `ruff` + `.pre-commit-config.yaml`, and clean baseline tests.
 - **Files likely touched:** `pyproject.toml`, `uv.lock`, `.pre-commit-config.yaml`, `src/url_shortener/core/config.py`, `src/url_shortener/core/errors.py`, `src/url_shortener/core/logging.py`, `src/url_shortener/schemas/error.py`, `src/url_shortener/main.py`, `tests/unit/test_config.py`, `tests/unit/test_errors.py`, `tests/integration/test_health.py` (moved/consolidated from `tests/test_health.py`).
 - **Behavior:** Per [ARCHITECTURE.md §5.1, §8](ARCHITECTURE.md#51-standard-error-envelope).
 - **Acceptance:**
-  - `pyproject.toml` configures `ruff` (lint + format) and `mypy` (added to `[dependency-groups].dev`), adds required runtime deps (`pydantic-settings`, `sqlalchemy`, `psycopg[binary]`, `alembic`, `redis`), keeps Python `>=3.14`, removes unused/broken `[project.scripts]` entry and `httpx2`, and `.pre-commit-config.yaml` runs `ruff` + secret checks.
+  - `pyproject.toml` configures `ruff` (lint + format) and `mypy` (added to `[dependency-groups].dev`), adds required runtime deps (`pydantic-settings`, `sqlalchemy`, `psycopg[binary]`, `alembic`, `redis`), keeps Python `>=3.14` and `httpx2>=2.13.1` (`TestClient`), removes unused/broken `[project.scripts]` entry, and `.pre-commit-config.yaml` runs `ruff` + secret checks.
   - `Settings` loads all env vars in `.env.example`, normalizes `postgres://` and `postgresql://` → `postgresql+psycopg://`, and fails fast if `APP_ENV=production` still uses `localhost` defaults.
   - `main.py` exposes `create_app()` and `app = create_app()` with zero DB/Redis I/O at import time.
   - `AppError`, FastAPI `RequestValidationError`, and `500` return the exact `{"error": {"code", "message", "details"}}` envelope (while `GET /health` returns `HealthResponse`).
@@ -345,7 +345,7 @@ Update this table at the end of every task. Run the Requirements Audit prompt (`
 | **FR-10** | Health check (`GET /health`) & OpenAPI (`/docs`) | T-1, T-14 | `api/routes/health.py`, `main.py` | `tests/integration/test_health.py` | 🔧 Partial (stub `/health` exists) |
 | **NFR-1** | Cached redirect `< 10ms` app-side; cache miss repopulates | T-9, T-14 | `services/links.py`, `db/redis.py` | `tests/integration/test_redirect_cache.py` | ⬜ Pending |
 | **NFR-2** | URL security (scheme, length, private IP, loop) | T-6 | `core/security.py` | `tests/unit/test_url_validation.py`, `tests/integration/test_url_validation_api.py` | ⬜ Pending |
-| **NFR-3** | Secrets hygiene (hashed keys, no plain-text logs, `.env.example`) | T-1, T-11 | `core/config.py`, `core/security.py`, `core/logging.py`, `.env.example` | `tests/unit/test_api_key_security.py`, `tests/integration/test_auth.py` | 🔧 Partial (`.env.example` created) |
+| **NFR-3** | Secrets hygiene (hashed keys, no plain-text logs, `.env.example`) | T-1, T-11 | `core/config.py`, `core/security.py`, `core/logging.py`, `.env.example` | `tests/unit/test_config.py`, `tests/unit/test_api_key_security.py`, `tests/integration/test_auth.py` | 🔧 Partial (`T-1` config/logging/pre-commit done) |
 | **NFR-4** | Redis outage resilience (fallback to Postgres) | T-9, T-14 | `services/links.py`, `db/redis.py`, `api/routes/health.py` | `tests/integration/test_redirect_cache.py`, `tests/integration/test_health.py` | ⬜ Pending |
 | **NFR-5** | Data integrity (DB unique index, UTC, cache invalidation/TTL) | T-4, T-7, T-8, T-9, T-12 | `db/models.py`, `alembic/`, `services/links.py` | `tests/integration/test_db_schema.py`, `tests/integration/test_link_management.py` | ⬜ Pending |
 | **NFR-6** | Maintainability (type hints, `ruff`, `mypy`, Alembic) | T-1, T-3, T-4 | `pyproject.toml`, `alembic/`, `.github/workflows/ci.yml` | CI workflow | ⬜ Pending |

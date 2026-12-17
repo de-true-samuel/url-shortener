@@ -4,15 +4,17 @@ version = "0.1.0"
 description = "Production-style URL shortener built with FastAPI, PostgreSQL, and Redis"
 readme = "README.md"
 authors = [
-    { name = "Samuel Adebayo", email = "detruesamuel@gmail.com" }
+    { name = "Samuel Adebayo", email = "detruesamuel@gmail.com" },
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "alembic>=1.14",
     "fastapi[standard]>=0.143.0",
+    "psycopg[binary]>=3.2",
+    "pydantic-settings>=2.7",
+    "redis>=5.2",
+    "sqlalchemy>=2.0",
 ]
-
-[project.scripts]
-url-shortener = "url_shortener:main"
 
 [build-system]
 requires = ["uv_build>=0.12.13,<0.13.0"]
@@ -21,7 +23,29 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "httpx2>=2.13.1",
+    "mypy>=1.14",
     "pre-commit>=4.7.0",
     "pytest>=9.1.1",
     "ruff>=0.17.1",
 ]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unused_configs = true
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
